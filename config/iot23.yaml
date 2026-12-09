@@ -1,0 +1,21 @@
+# How to treat each IoT-23 capture.  Folder name -> the kind of device in it.
+# The three CTU-Honeypot captures are the BENIGN real devices; the CTU-IoT-Malware captures are
+# Raspberry-Pi-class devices infected with the named malware family.
+# Any capture not listed here is treated as a generic "iot_device".
+captures:
+  CTU-Honeypot-Capture-4-1: {type: smart_hub,     name: philips-hue-bridge}
+  CTU-Honeypot-Capture-5-1: {type: smart_speaker, name: amazon-echo}
+  CTU-Honeypot-Capture-7-1: {type: smart_lock,    name: somfy-door-lock}
+default: {type: iot_device}
+
+# Used only by `iot23 --profile tuned` (the default). `--profile original` ignores this block.
+# Why: real internet traffic has rotating cloud/CDN/NTP-pool servers, which exact-IP matching sees as "new".
+tuned_settings:
+  detection:
+    scan:
+      min_unanswered_ratio: 0.3   # a scan is mostly unanswered; servers that reply are not being scanned
+    rhythm:
+      min_normal_s: 5.0           # ignore "normal intervals" under 5 s (bursts such as NTP), they are not polling
+    volume:
+      floor:
+        flows: 30                 # fewer than 30 connections in 5 minutes is not a spike for a cloud-connected device

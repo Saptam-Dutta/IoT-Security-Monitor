@@ -1,0 +1,12 @@
+[
+  {
+    "device": "ipcam-03",
+    "attack": "data_exfiltration",
+    "dest_ip": "198.51.100.99",
+    "bytes": 8000000,
+    "start": 1791253800.0,
+    "peers": [
+      "198.51.100.99"
+    ]
+  }
+]

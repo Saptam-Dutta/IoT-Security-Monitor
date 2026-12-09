@@ -1,0 +1,476 @@
+{
+  "config": {
+    "seeds": 2,
+    "train_hours": 24,
+    "test_hours": 8,
+    "attack_at_h": 1.0
+  },
+  "experiments": {
+    "timing": {
+      "title": "A. Random timing (jitter) on a call-back every 5 min to a NEW server",
+      "rows": [
+        {
+          "label": "jitter \u00b10%",
+          "interval_s": 300,
+          "jitter": 0,
+          "off": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 1500,
+            "found_by": [
+              "BEACONING"
+            ]
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 1500,
+            "found_by": [
+              "BEACONING"
+            ]
+          }
+        },
+        {
+          "label": "jitter \u00b110%",
+          "interval_s": 300,
+          "jitter": 0.1,
+          "off": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 1484,
+            "found_by": [
+              "BEACONING"
+            ]
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 1484,
+            "found_by": [
+              "BEACONING"
+            ]
+          }
+        },
+        {
+          "label": "jitter \u00b125%",
+          "interval_s": 300,
+          "jitter": 0.25,
+          "off": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 1521,
+            "found_by": [
+              "BEACONING"
+            ]
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 1521,
+            "found_by": [
+              "BEACONING"
+            ]
+          }
+        },
+        {
+          "label": "jitter \u00b150%",
+          "interval_s": 300,
+          "jitter": 0.5,
+          "off": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 1545,
+            "found_by": [
+              "BEACONING"
+            ]
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 1545,
+            "found_by": [
+              "BEACONING"
+            ]
+          }
+        },
+        {
+          "label": "jitter \u00b175%",
+          "interval_s": 300,
+          "jitter": 0.75,
+          "off": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 0,
+            "found_by": [
+              "NEW_DESTINATION"
+            ]
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 0,
+            "found_by": [
+              "NEW_DESTINATION"
+            ]
+          }
+        },
+        {
+          "label": "jitter \u00b1100%",
+          "interval_s": 300,
+          "jitter": 1.0,
+          "off": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 0,
+            "found_by": [
+              "NEW_DESTINATION"
+            ]
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 0,
+            "found_by": [
+              "NEW_DESTINATION"
+            ]
+          }
+        }
+      ]
+    },
+    "rate_new": {
+      "title": "B. Slower call-backs to a NEW server",
+      "rows": [
+        {
+          "label": "every 30 s",
+          "interval_s": 30,
+          "jitter": 0.1,
+          "off": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 147,
+            "found_by": [
+              "BEACONING",
+              "VOLUME_ANOMALY"
+            ]
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 147,
+            "found_by": [
+              "BEACONING",
+              "VOLUME_ANOMALY"
+            ]
+          }
+        },
+        {
+          "label": "every 2 min",
+          "interval_s": 120,
+          "jitter": 0.1,
+          "off": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 594,
+            "found_by": [
+              "BEACONING"
+            ]
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 594,
+            "found_by": [
+              "BEACONING"
+            ]
+          }
+        },
+        {
+          "label": "every 5 min",
+          "interval_s": 300,
+          "jitter": 0.1,
+          "off": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 1508,
+            "found_by": [
+              "BEACONING"
+            ]
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 1508,
+            "found_by": [
+              "BEACONING"
+            ]
+          }
+        },
+        {
+          "label": "every 15 min",
+          "interval_s": 900,
+          "jitter": 0.1,
+          "off": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 4527,
+            "found_by": [
+              "BEACONING"
+            ]
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 4527,
+            "found_by": [
+              "BEACONING"
+            ]
+          }
+        },
+        {
+          "label": "every 30 min",
+          "interval_s": 1800,
+          "jitter": 0.1,
+          "off": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 9461,
+            "found_by": [
+              "BEACONING"
+            ]
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 9461,
+            "found_by": [
+              "BEACONING"
+            ]
+          }
+        },
+        {
+          "label": "every 1 h",
+          "interval_s": 3600,
+          "jitter": 0.1,
+          "off": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 17530,
+            "found_by": [
+              "BEACONING"
+            ]
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 17530,
+            "found_by": [
+              "BEACONING"
+            ]
+          }
+        }
+      ]
+    },
+    "known_dest": {
+      "title": "C. Call-backs hidden behind a server the camera ALREADY uses (its vendor cloud)",
+      "rows": [
+        {
+          "label": "every 1 h",
+          "interval_s": 3600,
+          "jitter": 0.1,
+          "off": {
+            "detected": 0,
+            "of": 2,
+            "median_ttd_s": null,
+            "found_by": []
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 17933,
+            "found_by": [
+              "RHYTHM_ANOMALY"
+            ]
+          }
+        },
+        {
+          "label": "every 30 min",
+          "interval_s": 1800,
+          "jitter": 0.1,
+          "off": {
+            "detected": 0,
+            "of": 2,
+            "median_ttd_s": null,
+            "found_by": []
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 7072,
+            "found_by": [
+              "RHYTHM_ANOMALY"
+            ]
+          }
+        },
+        {
+          "label": "every 15 min",
+          "interval_s": 900,
+          "jitter": 0.1,
+          "off": {
+            "detected": 0,
+            "of": 2,
+            "median_ttd_s": null,
+            "found_by": []
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 4464,
+            "found_by": [
+              "RHYTHM_ANOMALY"
+            ]
+          }
+        },
+        {
+          "label": "every 5 min",
+          "interval_s": 300,
+          "jitter": 0.1,
+          "off": {
+            "detected": 0,
+            "of": 2,
+            "median_ttd_s": null,
+            "found_by": []
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 1527,
+            "found_by": [
+              "RHYTHM_ANOMALY"
+            ]
+          }
+        },
+        {
+          "label": "every 2 min",
+          "interval_s": 120,
+          "jitter": 0.1,
+          "off": {
+            "detected": 0,
+            "of": 2,
+            "median_ttd_s": null,
+            "found_by": []
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 618,
+            "found_by": [
+              "RHYTHM_ANOMALY"
+            ]
+          }
+        }
+      ]
+    },
+    "low_volume": {
+      "title": "D. Data theft through the camera's vendor cloud at its NORMAL 6-hourly rhythm (size per upload)",
+      "rows": [
+        {
+          "label": "5 KB",
+          "interval_s": 21600,
+          "jitter": 0.05,
+          "off": {
+            "detected": 0,
+            "of": 2,
+            "median_ttd_s": null,
+            "found_by": []
+          },
+          "on": {
+            "detected": 0,
+            "of": 2,
+            "median_ttd_s": null,
+            "found_by": []
+          }
+        },
+        {
+          "label": "20 KB",
+          "interval_s": 21600,
+          "jitter": 0.05,
+          "off": {
+            "detected": 0,
+            "of": 2,
+            "median_ttd_s": null,
+            "found_by": []
+          },
+          "on": {
+            "detected": 0,
+            "of": 2,
+            "median_ttd_s": null,
+            "found_by": []
+          }
+        },
+        {
+          "label": "40 KB",
+          "interval_s": 21600,
+          "jitter": 0.05,
+          "off": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 8,
+            "found_by": [
+              "VOLUME_ANOMALY"
+            ]
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 8,
+            "found_by": [
+              "VOLUME_ANOMALY"
+            ]
+          }
+        },
+        {
+          "label": "100 KB",
+          "interval_s": 21600,
+          "jitter": 0.05,
+          "off": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 13,
+            "found_by": [
+              "VOLUME_ANOMALY"
+            ]
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 13,
+            "found_by": [
+              "VOLUME_ANOMALY"
+            ]
+          }
+        },
+        {
+          "label": "500 KB",
+          "interval_s": 21600,
+          "jitter": 0.05,
+          "off": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 26,
+            "found_by": [
+              "VOLUME_ANOMALY"
+            ]
+          },
+          "on": {
+            "detected": 2,
+            "of": 2,
+            "median_ttd_s": 26,
+            "found_by": [
+              "VOLUME_ANOMALY"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

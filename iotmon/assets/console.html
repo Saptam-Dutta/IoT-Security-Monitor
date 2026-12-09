@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IoT Monitor Console</title>
+<style>
+:root{--bg:#0a1220;--panel:#111b2e;--panel-2:#152238;--line:#202e47;--ink:#e6edf7;--ink-2:#b4c1d6;--muted:#7f90ab;
+--accent:#4c8dff;--good:#3fb77c;--bad:#f2545b;--warn:#e3b341;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans)}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 10px}
+.sub{color:var(--muted);margin:2px 0 18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text]{flex:1;min-width:220px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:8px 10px;font:inherit}
+button{background:var(--panel-2);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:8px 14px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--accent)}button.primary{background:var(--accent);border-color:var(--accent);color:#06101f;font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px;margin:12px 0}
+.caps label{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+.caps small{color:var(--muted);margin-left:auto}
+.opts{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 14px}.opts label{display:flex;gap:6px;align-items:center}
+.hint{color:var(--muted);font-size:12.5px}
+.bar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+pre.log{background:#070d18;border:1px solid var(--line);border-radius:6px;padding:10px;max-height:190px;overflow:auto;font:12px/1.5 var(--mono);margin:0;white-space:pre-wrap}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:var(--panel-2);color:var(--ink-2)}
+.pill.bad{background:rgba(242,84,91,.15);color:var(--bad)}.pill.good{background:rgba(63,183,124,.15);color:var(--good)}.pill.warn{background:rgba(227,179,65,.15);color:var(--warn)}
+.better{color:var(--good);font-weight:600}.worse{color:var(--bad);font-weight:600}.arrow{color:var(--muted);margin:0 4px}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.tabs button.on{border-color:var(--accent);background:rgba(76,141,255,.15)}
+.err{color:var(--bad)}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.note{border-left:3px solid var(--warn);padding:6px 10px;background:rgba(227,179,65,.08);margin:10px 0;color:var(--ink-2);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <h1>IoT Monitor Console</h1>
+  <p class="sub">Run the IoT-23 evaluation from here. Everything stays on this computer.</p>
+
+  <section class="card" aria-labelledby="h-data">
+    <h2 id="h-data">1. Dataset</h2>
+    <div class="row">
+      <input type="text" id="root" aria-label="Dataset folder" placeholder="data/iot23">
+      <button id="scan">Scan folder</button>
+      <button id="sample" title="Creates synthetic test files so you can try the page without the real dataset">Create sample data</button>
+    </div>
+    <div id="capmsg" class="hint" style="margin-top:8px"></div>
+    <div class="caps" id="caps"></div>
+    <div class="row"><button id="all" class="hint">Select all</button><button id="none" class="hint">Select none</button></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-run">
+    <h2 id="h-run">2. Run</h2>
+    <div class="opts" role="radiogroup" aria-label="Profile">
+      <label><input type="radio" name="profile" value="both" checked> Both (before / after)</label>
+      <label><input type="radio" name="profile" value="tuned"> Tuned</label>
+      <label><input type="radio" name="profile" value="original"> Original</label>
+      <label>Max flows per capture
+        <select id="maxflows"><option value="300000">300,000 (default)</option><option value="100000">100,000 (faster)</option><option value="0">no limit (slow, lots of memory)</option></select></label>
+    </div>
+    <p class="hint">Original = exact-IP matching, as first built. Tuned = generalised destination matching and extra filters (see README). Both lets you show the improvement.</p>
+    <div class="row"><button id="run" class="primary">Run evaluation</button><span id="status" class="hint"></span></div>
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+    <pre class="log" id="log" aria-live="polite">Nothing running.</pre>
+  </section>
+
+  <section class="card" aria-labelledby="h-res">
+    <h2 id="h-res">3. Results</h2>
+    <div id="results" class="hint">No results yet. Run an evaluation above.</div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state = null, selected = new Set(), tab = 'compare', polling = null, firstLoad = true;
+
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json','X-Console':'1'}, body:JSON.stringify(body)} : {});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+const pct = v => v == null ? 'n/a' : (v * 100).toFixed(1) + '%';
+
+async function load(root) {
+  state = await api('/api/state' + (root ? '?root=' + encodeURIComponent(root) : ''));
+  if (firstLoad) { $('#root').value = state.root; firstLoad = false; selected = new Set(state.captures.map(c => c.name)); }
+  renderCaps(); renderJob(); renderResults();
+  if (state.job.state === 'running' && !polling) polling = setInterval(() => load($('#root').value), 1000);
+  if (state.job.state !== 'running' && polling) { clearInterval(polling); polling = null; }
+}
+
+function renderCaps() {
+  const el = $('#caps'); el.innerHTML = '';
+  $('#capmsg').textContent = !state.exists ? 'That folder does not exist.' :
+    state.captures.length ? `${state.captures.length} capture(s) found.` :
+    'No conn.log.labeled files found. Put them at <folder>/<capture name>/conn.log.labeled, or create sample data.';
+  for (const c of state.captures) {
+    const l = document.createElement('label');
+    l.innerHTML = `<input type="checkbox" ${selected.has(c.name) ? 'checked' : ''}> <span>${esc(c.name)}</span><small>${c.mb} MB</small>`;
+    l.querySelector('input').onchange = e => { e.target.checked ? selected.add(c.name) : selected.delete(c.name); };
+    el.appendChild(l);
+  }
+}
+
+function renderJob() {
+  const j = state.job, running = j.state === 'running';
+  $('#run').disabled = running;
+  $('#prog').style.width = (j.total ? Math.round(100 * j.done / j.total) : (j.state === 'done' ? 100 : 0)) + '%';
+  $('#status').textContent = running ? `running (${j.done}/${j.total} captures)` : j.state === 'done' ? 'finished' :
+    j.state === 'error' ? 'failed: ' + j.message : '';
+  $('#status').className = 'hint' + (j.state === 'error' ? ' err' : '');
+  if (j.log.length) { const lg = $('#log'); lg.textContent = j.log.join('\n'); lg.scrollTop = lg.scrollHeight; }
+}
+
+function better(a, b, lowerIsBetter) {
+  if (a == null || b == null || a === b) return '';
+  return (b < a) === lowerIsBetter ? 'better' : 'worse';
+}
+function cmpCell(a, b, fmt, lower) {
+  return `<td>${fmt(a)}<span class="arrow">→</span><span class="${better(a, b, lower)}">${fmt(b)}</span></td>`;
+}
+const num = v => v == null ? '–' : String(v);
+
+function link(profile, r, label) {
+  return r.dashboard ? `<a href="/dash/${profile}/${encodeURIComponent(r.capture)}.html" target="_blank" rel="noopener">${label || 'open'}</a>` : '';
+}
+function flags(r) {
+  let s = '';
+  if (r.truth === 'malicious' && !r.evaluable) s += ' <span class="pill warn" title="The test half has no attack flows, so it cannot be scored">not evaluable</span>';
+  if (r.low_confidence) s += ' <span class="pill warn" title="Fewer than 10 attack flows in the test half">low confidence</span>';
+  if (String(r.baseline).startsWith('cold')) s += ' <span class="pill warn" title="Too little benign training traffic">cold start</span>';
+  return s;
+}
+function overall(o) {
+  return `<p class="hint">Evaluable malicious captures detected: <b>${o.malicious_detected}/${o.malicious_captures}</b> · benign captures flagged: <b>${o.benign_flagged}/${o.benign_captures}</b> · flow precision <b>${pct(o.flow_precision)}</b>, recall <b>${pct(o.flow_recall)}</b>, F1 <b>${pct(o.flow_f1)}</b></p>`;
+}
+
+function renderResults() {
+  const res = state.results, have = Object.keys(res);
+  const el = $('#results');
+  if (!have.length) { el.innerHTML = 'No results yet. Run an evaluation above.'; return; }
+  const both = res.original && res.tuned;
+  if (tab === 'compare' && !both) tab = have[0];
+  let html = '<div class="tabs" role="tablist">';
+  if (both) html += `<button class="${tab === 'compare' ? 'on' : ''}" data-tab="compare">Before / after</button>`;
+  for (const p of have) html += `<button class="${tab === p ? 'on' : ''}" data-tab="${p}">${p[0].toUpperCase() + p.slice(1)}</button>`;
+  html += '</div>';
+  if (tab === 'compare') {
+    const byO = Object.fromEntries(res.original.results.map(r => [r.capture, r]));
+    html += '<div class="tablewrap"><table><thead><tr><th>Capture</th><th>Truth</th><th>Alerts / day (benign)</th><th>False-positive flows</th><th>Max risk</th><th>F1</th><th>Dashboards</th></tr></thead><tbody>';
+    for (const t of res.tuned.results) {
+      const o = byO[t.capture]; if (!o || t.error) continue;
+      html += `<tr><td>${esc(t.capture)}${flags(t)}</td><td>${t.truth}</td>` +
+        (t.truth === 'benign' ? cmpCell(o.false_alarms_per_day, t.false_alarms_per_day, num, true) : '<td>–</td>') +
+        cmpCell(o.fp, t.fp, num, true) + cmpCell(o.max_risk, t.max_risk, num, true) +
+        cmpCell(o.f1, t.f1, pct, false) +
+        `<td>${link('original', o, 'original')} · ${link('tuned', t, 'tuned')}</td></tr>`;
+    }
+    html += '</tbody></table></div>';
+    html += '<h2 style="margin-top:16px">Overall</h2><p class="hint">Original</p>' + overall(res.original.overall) + '<p class="hint">Tuned</p>' + overall(res.tuned.overall);
+    html += '<div class="note">Risk can go down for a good reason (fewer false alarms) or a bad one (a real attack signal lost). Check malicious captures before reporting a lower risk as an improvement. The tuned settings were chosen on these same captures, so tuned numbers are optimistic.</div>';
+  } else {
+    const d = res[tab];
+    html += '<div class="tablewrap"><table><thead><tr><th>Capture</th><th>Truth</th><th>Flagged</th><th>Risk</th><th>Alerts</th><th>Alerts/day</th><th>FP flows</th><th>Precision</th><th>Recall</th><th>F1</th><th>Detected after</th><th>Dashboard</th></tr></thead><tbody>';
+    for (const r of d.results) {
+      if (r.error) { html += `<tr><td>${esc(r.capture)}</td><td colspan="11" class="err">${esc(r.error)}</td></tr>`; continue; }
+      html += `<tr><td>${esc(r.capture)}${flags(r)}</td><td>${r.truth}</td><td>${r.device_flagged ? 'yes' : 'no'}</td><td>${r.max_risk} <span class="pill">${r.risk_band}</span></td>` +
+        `<td>${r.alertable_findings}</td><td>${r.truth === 'benign' ? r.false_alarms_per_day : '–'}</td><td>${r.fp}</td><td>${pct(r.precision)}</td><td>${pct(r.recall)}</td><td>${pct(r.f1)}</td>` +
+        `<td>${r.time_to_detect_s == null ? '–' : Math.round(r.time_to_detect_s) + ' s'}</td><td>${link(tab, r)}</td></tr>`;
+    }
+    html += '</tbody></table></div>' + overall(d.overall);
+  }
+  if (have.some(p => res[p].results.some(r => String(r.capture).startsWith('SAMPLE-'))))
+    html = '<div class="note">SAMPLE-* captures are synthetic test files. Their numbers only show that the code runs; do not report them as results.</div>' + html;
+  el.innerHTML = html;
+  el.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; renderResults(); });
+}
+
+$('#scan').onclick = () => load($('#root').value).then(() => { selected = new Set(state.captures.map(c => c.name)); renderCaps(); }).catch(e => alert(e.message));
+$('#all').onclick = () => { selected = new Set(state.captures.map(c => c.name)); renderCaps(); };
+$('#none').onclick = () => { selected = new Set(); renderCaps(); };
+$('#sample').onclick = async () => {
+  try { const j = await api('/api/sample', {}); $('#root').value = j.root; firstLoad = false; await load(j.root); selected = new Set(state.captures.map(c => c.name)); renderCaps(); }
+  catch (e) { alert(e.message); }
+};
+$('#run').onclick = async () => {
+  if (!selected.size) { alert('Select at least one capture.'); return; }
+  try {
+    await api('/api/run', {root: $('#root').value, captures: [...selected], profile: document.querySelector('input[name=profile]:checked').value,
+                           max_flows: Number($('#maxflows').value)});
+    await load($('#root').value);
+  } catch (e) { alert(e.message); }
+};
+load().catch(e => { $('#capmsg').textContent = e.message; });
+</script>
+</body>
+</html>

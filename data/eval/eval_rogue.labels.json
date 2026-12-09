@@ -1,0 +1,9 @@
+[
+  {
+    "device": "unknown-10.20.0.99",
+    "attack": "rogue_device",
+    "mac": "de:ad:be:ef:00:99",
+    "start": 1791255600.0,
+    "peers": []
+  }
+]

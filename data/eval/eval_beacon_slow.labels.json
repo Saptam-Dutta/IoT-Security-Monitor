@@ -1,0 +1,14 @@
+[
+  {
+    "device": "smartlight-11",
+    "attack": "c2_beacon_slow",
+    "c2_ip": "203.0.113.60",
+    "c2_port": 8443,
+    "interval_s": 600,
+    "jitter_s": 240,
+    "start": 1791252900.0,
+    "peers": [
+      "203.0.113.60"
+    ]
+  }
+]

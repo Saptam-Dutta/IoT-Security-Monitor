@@ -1,0 +1,642 @@
+{
+  "meta": {
+    "learned_at": "2026-12-03T03:36:59+00:00",
+    "capture_start": 1791158404.673034,
+    "capture_end": 1791244793.045415,
+    "training_hours": 24.0,
+    "window_seconds": 300,
+    "confidence": "high"
+  },
+  "types": {
+    "badge_reader": {
+      "devices": [
+        "badge-reader-02",
+        "badge-reader-03"
+      ],
+      "windows_observed": 288,
+      "internet_facing": false,
+      "destinations": [
+        {
+          "direction": "out",
+          "peer": "10.20.0.9",
+          "port": 443,
+          "proto": "tcp",
+          "scope": "internal",
+          "flows": 490,
+          "answered_ratio": 1.0,
+          "devices_seen": 2,
+          "interval_median_s": 101.8,
+          "interval_cv": 3.832
+        },
+        {
+          "direction": "out",
+          "peer": "10.20.0.9",
+          "port": 9000,
+          "proto": "udp",
+          "scope": "internal",
+          "flows": 576,
+          "answered_ratio": 1.0,
+          "devices_seen": 2,
+          "interval_median_s": 300.1,
+          "interval_cv": 0.004
+        }
+      ],
+      "volume": {
+        "bytes_out": {
+          "mean": 1083.95,
+          "std": 1545.84,
+          "p95": 4599.25,
+          "p99": 5949.5,
+          "max": 7714.0,
+          "active_fraction": 1.0
+        },
+        "bytes_in": {
+          "mean": 545.89,
+          "std": 743.45,
+          "p95": 2175.25,
+          "p99": 2910.75,
+          "max": 4259.0,
+          "active_fraction": 1.0
+        },
+        "flows": {
+          "mean": 1.85,
+          "std": 1.32,
+          "p95": 5.0,
+          "p99": 6.0,
+          "max": 8.0,
+          "active_fraction": 1.0
+        },
+        "peers": {
+          "mean": 1.0,
+          "std": 0.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1.0,
+          "active_fraction": 1.0
+        }
+      }
+    },
+    "display": {
+      "devices": [
+        "signage-51"
+      ],
+      "windows_observed": 288,
+      "internet_facing": true,
+      "destinations": [
+        {
+          "direction": "out",
+          "peer": "10.20.0.1",
+          "port": 123,
+          "proto": "udp",
+          "scope": "internal",
+          "flows": 24,
+          "answered_ratio": 1.0,
+          "devices_seen": 1,
+          "interval_median_s": 3608.7,
+          "interval_cv": 0.005
+        },
+        {
+          "direction": "out",
+          "peer": "198.51.100.55",
+          "port": 443,
+          "proto": "tcp",
+          "scope": "external",
+          "flows": 145,
+          "answered_ratio": 1.0,
+          "devices_seen": 1,
+          "interval_median_s": 597.6,
+          "interval_cv": 0.015
+        }
+      ],
+      "volume": {
+        "bytes_out": {
+          "mean": 445.66,
+          "std": 440.3,
+          "p95": 966.6,
+          "p99": 1068.39,
+          "max": 1076.0,
+          "active_fraction": 0.5278
+        },
+        "bytes_in": {
+          "mean": 155415.55,
+          "std": 155770.22,
+          "p95": 352656.15,
+          "p99": 362405.54,
+          "max": 363027.0,
+          "active_fraction": 0.5278
+        },
+        "flows": {
+          "mean": 0.59,
+          "std": 0.6,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2.0,
+          "active_fraction": 0.5278
+        },
+        "peers": {
+          "mean": 0.59,
+          "std": 0.6,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2.0,
+          "active_fraction": 0.5278
+        }
+      }
+    },
+    "env_sensor": {
+      "devices": [
+        "envsensor-31"
+      ],
+      "windows_observed": 288,
+      "internet_facing": false,
+      "destinations": [
+        {
+          "direction": "out",
+          "peer": "10.20.0.1",
+          "port": 123,
+          "proto": "udp",
+          "scope": "internal",
+          "flows": 24,
+          "answered_ratio": 1.0,
+          "devices_seen": 1,
+          "interval_median_s": 3604.0,
+          "interval_cv": 0.005
+        },
+        {
+          "direction": "out",
+          "peer": "10.20.0.2",
+          "port": 8883,
+          "proto": "tcp",
+          "scope": "internal",
+          "flows": 1440,
+          "answered_ratio": 1.0,
+          "devices_seen": 1,
+          "interval_median_s": 60.0,
+          "interval_cv": 0.019
+        }
+      ],
+      "volume": {
+        "bytes_out": {
+          "mean": 1906.05,
+          "std": 84.28,
+          "p95": 2022.95,
+          "p99": 2247.57,
+          "max": 2408.0,
+          "active_fraction": 1.0
+        },
+        "bytes_in": {
+          "mean": 1094.49,
+          "std": 51.91,
+          "p95": 1205.25,
+          "p99": 1268.86,
+          "max": 1312.0,
+          "active_fraction": 1.0
+        },
+        "flows": {
+          "mean": 5.08,
+          "std": 0.32,
+          "p95": 6.0,
+          "p99": 6.0,
+          "max": 6.0,
+          "active_fraction": 1.0
+        },
+        "peers": {
+          "mean": 1.08,
+          "std": 0.28,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2.0,
+          "active_fraction": 1.0
+        }
+      }
+    },
+    "ip_camera": {
+      "devices": [
+        "ipcam-03",
+        "ipcam-04",
+        "ipcam-05"
+      ],
+      "windows_observed": 288,
+      "internet_facing": true,
+      "destinations": [
+        {
+          "direction": "out",
+          "peer": "10.20.0.1",
+          "port": 123,
+          "proto": "udp",
+          "scope": "internal",
+          "flows": 72,
+          "answered_ratio": 1.0,
+          "devices_seen": 3,
+          "interval_median_s": 3598.4,
+          "interval_cv": 0.005
+        },
+        {
+          "direction": "out",
+          "peer": "10.20.0.5",
+          "port": 554,
+          "proto": "tcp",
+          "scope": "internal",
+          "flows": 2160,
+          "answered_ratio": 1.0,
+          "devices_seen": 3,
+          "interval_median_s": 120.0,
+          "interval_cv": 0.014
+        },
+        {
+          "direction": "out",
+          "peer": "198.51.100.20",
+          "port": 443,
+          "proto": "tcp",
+          "scope": "external",
+          "flows": 12,
+          "answered_ratio": 1.0,
+          "devices_seen": 3,
+          "interval_median_s": 21618.5,
+          "interval_cv": 0.003
+        }
+      ],
+      "volume": {
+        "bytes_out": {
+          "mean": 31760.36,
+          "std": 6644.82,
+          "p95": 40713.25,
+          "p99": 42028.43,
+          "max": 43339.0,
+          "active_fraction": 1.0
+        },
+        "bytes_in": {
+          "mean": 1253.42,
+          "std": 768.6,
+          "p95": 1504.0,
+          "p99": 7302.0,
+          "max": 7764.0,
+          "active_fraction": 1.0
+        },
+        "flows": {
+          "mean": 2.6,
+          "std": 0.6,
+          "p95": 4.0,
+          "p99": 4.0,
+          "max": 4.0,
+          "active_fraction": 1.0
+        },
+        "peers": {
+          "mean": 1.1,
+          "std": 0.3,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2.0,
+          "active_fraction": 1.0
+        }
+      }
+    },
+    "printer": {
+      "devices": [
+        "printer-02"
+      ],
+      "windows_observed": 288,
+      "internet_facing": true,
+      "destinations": [
+        {
+          "direction": "out",
+          "peer": "10.20.0.1",
+          "port": 123,
+          "proto": "udp",
+          "scope": "internal",
+          "flows": 24,
+          "answered_ratio": 1.0,
+          "devices_seen": 1,
+          "interval_median_s": 3598.0,
+          "interval_cv": 0.005
+        },
+        {
+          "direction": "out",
+          "peer": "10.20.0.2",
+          "port": 162,
+          "proto": "udp",
+          "scope": "internal",
+          "flows": 144,
+          "answered_ratio": 0.0,
+          "devices_seen": 1,
+          "interval_median_s": 600.2,
+          "interval_cv": 0.01
+        },
+        {
+          "direction": "out",
+          "peer": "192.0.2.90",
+          "port": 443,
+          "proto": "tcp",
+          "scope": "external",
+          "flows": 1,
+          "answered_ratio": 1.0,
+          "devices_seen": 1
+        }
+      ],
+      "volume": {
+        "bytes_out": {
+          "mean": 94.9,
+          "std": 100.15,
+          "p95": 162.0,
+          "p99": 162.0,
+          "max": 1170.0,
+          "active_fraction": 0.5868
+        },
+        "bytes_in": {
+          "mean": 24.66,
+          "std": 252.71,
+          "p95": 118.0,
+          "p99": 118.0,
+          "max": 4270.0,
+          "active_fraction": 0.0868
+        },
+        "flows": {
+          "mean": 0.59,
+          "std": 0.49,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1.0,
+          "active_fraction": 0.5868
+        },
+        "peers": {
+          "mean": 0.59,
+          "std": 0.49,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1.0,
+          "active_fraction": 0.5868
+        }
+      }
+    },
+    "smart_light": {
+      "devices": [
+        "smartlight-11",
+        "smartlight-12"
+      ],
+      "windows_observed": 288,
+      "internet_facing": true,
+      "destinations": [
+        {
+          "direction": "out",
+          "peer": "10.20.0.2",
+          "port": 5683,
+          "proto": "udp",
+          "scope": "internal",
+          "flows": 5759,
+          "answered_ratio": 1.0,
+          "devices_seen": 2,
+          "interval_median_s": 30.0,
+          "interval_cv": 0.019
+        },
+        {
+          "direction": "out",
+          "peer": "192.0.2.77",
+          "port": 443,
+          "proto": "tcp",
+          "scope": "external",
+          "flows": 2,
+          "answered_ratio": 1.0,
+          "devices_seen": 2
+        }
+      ],
+      "volume": {
+        "bytes_out": {
+          "mean": 1023.54,
+          "std": 65.62,
+          "p95": 1020.0,
+          "p99": 1122.0,
+          "max": 2090.0,
+          "active_fraction": 1.0
+        },
+        "bytes_in": {
+          "mean": 1225.75,
+          "std": 103.36,
+          "p95": 1220.0,
+          "p99": 1342.0,
+          "max": 2936.0,
+          "active_fraction": 1.0
+        },
+        "flows": {
+          "mean": 10.0,
+          "std": 0.19,
+          "p95": 10.0,
+          "p99": 11.0,
+          "max": 11.0,
+          "active_fraction": 1.0
+        },
+        "peers": {
+          "mean": 1.0,
+          "std": 0.06,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 2.0,
+          "active_fraction": 1.0
+        }
+      }
+    },
+    "smart_lock": {
+      "devices": [
+        "smartlock-41"
+      ],
+      "windows_observed": 288,
+      "internet_facing": true,
+      "destinations": [
+        {
+          "direction": "out",
+          "peer": "10.20.0.9",
+          "port": 9000,
+          "proto": "udp",
+          "scope": "internal",
+          "flows": 720,
+          "answered_ratio": 1.0,
+          "devices_seen": 1,
+          "interval_median_s": 119.8,
+          "interval_cv": 0.014
+        },
+        {
+          "direction": "out",
+          "peer": "192.0.2.99",
+          "port": 443,
+          "proto": "tcp",
+          "scope": "external",
+          "flows": 96,
+          "answered_ratio": 1.0,
+          "devices_seen": 1,
+          "interval_median_s": 905.1,
+          "interval_cv": 0.012
+        }
+      ],
+      "volume": {
+        "bytes_out": {
+          "mean": 427.3,
+          "std": 318.61,
+          "p95": 943.6,
+          "p99": 991.04,
+          "max": 1015.0,
+          "active_fraction": 1.0
+        },
+        "bytes_in": {
+          "mean": 302.33,
+          "std": 197.9,
+          "p95": 633.95,
+          "p99": 657.13,
+          "max": 659.0,
+          "active_fraction": 1.0
+        },
+        "flows": {
+          "mean": 2.83,
+          "std": 0.69,
+          "p95": 4.0,
+          "p99": 4.0,
+          "max": 4.0,
+          "active_fraction": 1.0
+        },
+        "peers": {
+          "mean": 1.33,
+          "std": 0.47,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2.0,
+          "active_fraction": 1.0
+        }
+      }
+    },
+    "smart_plug": {
+      "devices": [
+        "smartplug-21"
+      ],
+      "windows_observed": 288,
+      "internet_facing": true,
+      "destinations": [
+        {
+          "direction": "out",
+          "peer": "10.20.0.1",
+          "port": 123,
+          "proto": "udp",
+          "scope": "internal",
+          "flows": 24,
+          "answered_ratio": 1.0,
+          "devices_seen": 1,
+          "interval_median_s": 3597.5,
+          "interval_cv": 0.004
+        },
+        {
+          "direction": "out",
+          "peer": "192.0.2.88",
+          "port": 8883,
+          "proto": "tcp",
+          "scope": "external",
+          "flows": 1441,
+          "answered_ratio": 1.0,
+          "devices_seen": 1,
+          "interval_median_s": 60.0,
+          "interval_cv": 0.02
+        }
+      ],
+      "volume": {
+        "bytes_out": {
+          "mean": 2461.15,
+          "std": 127.69,
+          "p95": 2611.95,
+          "p99": 2954.19,
+          "max": 3148.0,
+          "active_fraction": 1.0
+        },
+        "bytes_in": {
+          "mean": 1367.24,
+          "std": 74.33,
+          "p95": 1479.65,
+          "p99": 1647.11,
+          "max": 1773.0,
+          "active_fraction": 1.0
+        },
+        "flows": {
+          "mean": 5.09,
+          "std": 0.37,
+          "p95": 6.0,
+          "p99": 6.0,
+          "max": 7.0,
+          "active_fraction": 1.0
+        },
+        "peers": {
+          "mean": 1.08,
+          "std": 0.28,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2.0,
+          "active_fraction": 1.0
+        }
+      }
+    },
+    "thermostat": {
+      "devices": [
+        "thermostat-07",
+        "thermostat-08",
+        "thermostat-09",
+        "thermostat-10"
+      ],
+      "windows_observed": 288,
+      "internet_facing": false,
+      "destinations": [
+        {
+          "direction": "out",
+          "peer": "10.20.0.1",
+          "port": 123,
+          "proto": "udp",
+          "scope": "internal",
+          "flows": 96,
+          "answered_ratio": 1.0,
+          "devices_seen": 4,
+          "interval_median_s": 3599.4,
+          "interval_cv": 0.005
+        },
+        {
+          "direction": "out",
+          "peer": "10.20.0.2",
+          "port": 8883,
+          "proto": "tcp",
+          "scope": "internal",
+          "flows": 383,
+          "answered_ratio": 1.0,
+          "devices_seen": 4,
+          "interval_median_s": 900.4,
+          "interval_cv": 0.013
+        }
+      ],
+      "volume": {
+        "bytes_out": {
+          "mean": 223.46,
+          "std": 307.24,
+          "p95": 707.45,
+          "p99": 785.47,
+          "max": 838.0,
+          "active_fraction": 0.3811
+        },
+        "bytes_in": {
+          "mean": 130.12,
+          "std": 175.98,
+          "p95": 405.45,
+          "p99": 484.45,
+          "max": 529.0,
+          "active_fraction": 0.3811
+        },
+        "flows": {
+          "mean": 0.42,
+          "std": 0.56,
+          "p95": 1.0,
+          "p99": 2.0,
+          "max": 2.0,
+          "active_fraction": 0.3811
+        },
+        "peers": {
+          "mean": 0.42,
+          "std": 0.56,
+          "p95": 1.0,
+          "p99": 2.0,
+          "max": 2.0,
+          "active_fraction": 0.3811
+        }
+      }
+    }
+  }
+}

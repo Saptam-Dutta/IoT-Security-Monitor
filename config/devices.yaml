@@ -1,0 +1,30 @@
+# Asset register for the smart-office IoT VLAN.
+# In a real deployment this comes from your CMDB / NAC / DHCP reservations.
+# The monitor uses it to answer: "what IS this device, and what is it allowed to be?"
+#
+# role: iot            -> monitored device that gets a behavioral baseline
+# role: infrastructure -> gateway/servers; they are peers, not monitored subjects
+# Any device seen on the subnet that is NOT listed here is flagged "unmanaged".
+
+network:
+  iot_subnet: 10.20.0.0/24
+  gateway: 10.20.0.1
+
+oui_vendors:           # first 3 bytes of the MAC -> vendor (tiny sample table)
+  "24:6f:28": Espressif
+  "dc:a6:32": Raspberry Pi Trading
+  "02:00:5e": Locally administered (lab infrastructure)
+
+devices:
+  # ---- infrastructure ----
+  - {mac: "02:00:5e:00:00:01", ip: 10.20.0.1, name: gateway-01,      type: gateway,        role: infrastructure}
+  - {mac: "02:00:5e:00:00:02", ip: 10.20.0.2, name: bms-controller,  type: bms_controller, role: infrastructure}
+  - {mac: "02:00:5e:00:00:05", ip: 10.20.0.5, name: nvr-01,          type: nvr,            role: infrastructure}
+  - {mac: "02:00:5e:00:00:09", ip: 10.20.0.9, name: access-server,   type: access_server,  role: infrastructure}
+
+  # ---- monitored IoT devices ----
+  - {mac: "24:6f:28:aa:00:14", ip: 10.20.0.14, name: thermostat-07,  type: thermostat,     role: iot}
+  - {mac: "24:6f:28:aa:00:15", ip: 10.20.0.15, name: thermostat-08,  type: thermostat,     role: iot}
+  - {mac: "dc:a6:32:bb:00:31", ip: 10.20.0.31, name: ipcam-03,       type: ip_camera,      role: iot}
+  - {mac: "24:6f:28:cc:00:52", ip: 10.20.0.52, name: smartlight-11,  type: smart_light,    role: iot}
+  - {mac: "dc:a6:32:dd:00:45", ip: 10.20.0.45, name: badge-reader-02, type: badge_reader,  role: iot}

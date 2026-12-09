@@ -1,0 +1,152 @@
+{
+  "fleet": {
+    "registered_devices": 20,
+    "monitored_iot": 16,
+    "device_types": 9
+  },
+  "timing_s": {
+    "simulate_train": 118.6,
+    "parse_train": 56.9,
+    "learn": 0.7,
+    "analyze": 25.2
+  },
+  "traffic": {
+    "train_packets": 112271,
+    "train_flows": 13633,
+    "attack_packets": 50595,
+    "analysis_packets_per_s": 2008
+  },
+  "attacks": [
+    {
+      "attack": "c2_beacon_and_probe",
+      "device": "thermostat-07",
+      "detected": true,
+      "time_to_detect_s": 1509,
+      "found_by": [
+        "BEACONING",
+        "UNAUTHORIZED_ATTEMPTS"
+      ]
+    },
+    {
+      "attack": "c2_beacon_slow",
+      "device": "smartlight-11",
+      "detected": true,
+      "time_to_detect_s": 3215,
+      "found_by": [
+        "BEACONING"
+      ]
+    },
+    {
+      "attack": "data_exfiltration",
+      "device": "ipcam-03",
+      "detected": true,
+      "time_to_detect_s": 11,
+      "found_by": [
+        "VOLUME_ANOMALY"
+      ]
+    },
+    {
+      "attack": "rogue_device",
+      "device": "unknown-10.20.0.99",
+      "detected": true,
+      "time_to_detect_s": 60,
+      "found_by": [
+        "UNMANAGED_DEVICE"
+      ]
+    },
+    {
+      "attack": "inbound_attempts",
+      "device": "thermostat-08",
+      "detected": true,
+      "time_to_detect_s": 0,
+      "found_by": [
+        "UNEXPECTED_INBOUND"
+      ]
+    },
+    {
+      "attack": "mirai_infection",
+      "device": "smartplug-21",
+      "detected": true,
+      "time_to_detect_s": 0,
+      "found_by": [
+        "BEACONING",
+        "OUTBOUND_SCAN",
+        "UNEXPECTED_INBOUND"
+      ]
+    },
+    {
+      "attack": "camera_rce_and_video_exfil",
+      "device": "ipcam-04",
+      "detected": true,
+      "time_to_detect_s": 0,
+      "found_by": [
+        "UNEXPECTED_INBOUND",
+        "VOLUME_ANOMALY"
+      ]
+    },
+    {
+      "attack": "printer_internal_scan",
+      "device": "printer-02",
+      "detected": true,
+      "time_to_detect_s": 0,
+      "found_by": [
+        "UNAUTHORIZED_ATTEMPTS"
+      ]
+    },
+    {
+      "attack": "ddos_participation",
+      "device": "smartlock-41",
+      "detected": true,
+      "time_to_detect_s": 11,
+      "found_by": [
+        "VOLUME_ANOMALY"
+      ]
+    }
+  ],
+  "summary": {
+    "attacks": 9,
+    "detected": 9,
+    "findings": 18,
+    "alertable_findings": 14,
+    "alerts_sent": 14,
+    "unexplained_alertable_findings": [],
+    "auto_quarantined": [
+      "ipcam-04",
+      "smartplug-21",
+      "thermostat-07"
+    ],
+    "top_risks": [
+      [
+        "ipcam-04",
+        100,
+        "critical"
+      ],
+      [
+        "smartplug-21",
+        100,
+        "critical"
+      ],
+      [
+        "thermostat-07",
+        100,
+        "critical"
+      ],
+      [
+        "ipcam-03",
+        78,
+        "high"
+      ],
+      [
+        "smartlock-41",
+        75,
+        "high"
+      ],
+      [
+        "smartlight-11",
+        74,
+        "high"
+      ]
+    ]
+  },
+  "dashboard": "data\\fleet\\dashboard.html"
+}

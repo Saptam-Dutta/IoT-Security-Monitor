@@ -1,0 +1,82 @@
+# Tunable settings for detection, risk scoring, alerting and response.
+# Anything you delete here falls back to the built-in default.
+
+detection:
+  window_seconds: 300          # size of the time buckets used for volume statistics
+
+  beacon:                      # C2 "calling home" detector
+    min_flows: 6               # repeats needed before we call it a beacon
+    max_interval_cv: 0.35      # allowed timing variation (higher = more jitter tolerated)
+    min_interval_s: 20
+    max_interval_s: 7200
+    max_payload_cv: 0.6        # beacons send near-identical sized messages
+    novel_only: true           # only flag destinations the baseline has never seen
+
+  volume:                      # traffic spike detector
+    metrics: [bytes_out, flows]
+    sigma: 5.0                 # limit = max(mean + sigma*std, p99*multiplier, floor)
+    p99_multiplier: 1.5
+    floor:
+      bytes_out: 10000         # never alert below this many bytes per window
+      flows: 8
+
+  rhythm:                      # known destination used far more often than normal (hiding behind an allowed server)
+    enabled: true
+    min_flows: 6
+    speedup: 4.0               # alert when connections are this many times more frequent than the baseline
+
+  scan:                        # worm-style scanning of the internet (Mirai)
+    min_external_peers: 8      # never-seen internet hosts contacted before it is called a scan
+
+  probe:
+    min_targets: 3             # unanswered internal targets before it counts as a scan
+
+risk:
+  weights:                     # must add up to 100
+    new_destination: 35
+    beaconing: 30
+    volume: 25
+    unauthorized: 10
+  strong_signal: 0.5
+  correlation_bonus: 15        # extra points per additional strong signal
+  correlation_cap: 30
+  scan_floor: 70               # devices that scan are never scored below this
+  unmanaged_floor: 70          # unregistered devices are never scored below this
+  unauthorized_saturation: 4
+  bands:                       # score >= value -> band
+    medium: 40
+    high: 70
+    critical: 85
+
+alerts:
+  min_severity: medium         # low | medium | high | critical
+  dedupe_seconds: 3600         # do not repeat the same alert inside this time
+  severity_overrides: {}       # example:  {NEW_PORT: low}
+  channels:
+    console:
+      enabled: true
+    file:
+      enabled: true
+      path: data/alerts.jsonl
+    webhook:                   # Slack / Teams / Discord style incoming webhook
+      enabled: false
+      url: ""
+      payload_key: text        # Slack and Teams use "text", Discord uses "content"
+      timeout: 5
+    email:
+      enabled: false
+      smtp_host: smtp.example.com
+      smtp_port: 587
+      starttls: true
+      username_env: IOTMON_SMTP_USER     # name of the environment variable, never the password itself
+      password_env: IOTMON_SMTP_PASS
+      from: iotmon@example.com
+      to: [security@example.com]
+      min_severity: high       # this channel only sends high and critical
+
+response:
+  auto_quarantine: true        # true = automatically write isolation scripts for the riskiest devices
+  quarantine_min_score: 100    # 100 = only the worst (e.g. a beaconing + scanning thermostat); lower it to catch more
+  method: iptables             # iptables | nftables | windows
+  state_file: data/quarantine.json
+  script_dir: data/quarantine

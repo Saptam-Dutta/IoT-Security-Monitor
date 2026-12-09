@@ -1,0 +1,449 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IoT Security Monitor</title><style>/* IoT Security Monitor - dashboard design system.
+   Edit colours/spacing here; dashboard.py inlines this file into data/dashboard.html. */
+:root{
+  --bg:#0a1220;--sidebar:#0d1626;--panel:#111b2e;--panel-2:#152238;--line:#202e47;--line-soft:#192640;
+  --ink:#e6edf7;--ink-2:#b4c1d6;--muted:#7f90ab;
+  --accent:#4c8dff;--cyan:#2cc4d8;
+  --critical:#f2545b;--high:#f0883e;--medium:#e3b341;--low:#3fb77c;
+  --critical-bg:rgba(242,84,91,.14);--high-bg:rgba(240,136,62,.14);--medium-bg:rgba(227,179,65,.14);--low-bg:rgba(63,183,124,.14);
+  --radius:8px;--sb:250px;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+code,.mono{font-family:var(--mono);font-size:12.5px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:var(--sb) minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--sidebar);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:14px 10px;z-index:30}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px;border-bottom:1px solid var(--line-soft);margin-bottom:12px}
+.brand-mark{width:30px;height:30px;border-radius:7px;background:var(--accent);display:grid;place-items:center;color:#06101f;flex:none}
+.brand-mark svg{width:18px;height:18px}
+.brand b{display:block;font-size:14px;letter-spacing:.2px}.brand span{font-size:11px;color:var(--muted)}
+.nav-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);padding:10px 10px 6px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:1px 0;border-radius:6px;color:var(--ink-2);border-left:2px solid transparent;transition:background .12s,color .12s}
+.nav a svg{width:17px;height:17px;flex:none;opacity:.85}
+.nav a:hover{background:var(--panel);color:var(--ink)}
+.nav a.active{background:var(--panel-2);color:#fff;border-left-color:var(--accent)}
+.nav a.active svg{color:var(--accent);opacity:1}
+.nav .count{margin-left:auto;font-size:11px;min-width:20px;text-align:center;padding:1px 6px;border-radius:10px;background:var(--panel-2);color:var(--ink-2)}
+.nav .count.alert{background:var(--critical-bg);color:var(--critical)}
+.sidebar-foot{margin-top:auto;padding:10px;border-top:1px solid var(--line-soft);font-size:11.5px;color:var(--muted)}
+.scrim{display:none}
+
+.topbar{position:sticky;top:0;z-index:20;background:rgba(10,18,32,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px 24px;min-height:56px;flex-wrap:wrap}
+.menu-btn{display:none;background:none;border:1px solid var(--line);border-radius:6px;padding:6px;cursor:pointer}
+.menu-btn svg{width:18px;height:18px;display:block}
+.top-title{font-size:15px;font-weight:600;margin-right:auto}
+.top-title small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:12px;color:var(--ink-2);white-space:nowrap}
+.chip b{color:var(--ink);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--low);flex:none}
+.dot.critical{background:var(--critical)}.dot.high{background:var(--high)}.dot.medium{background:var(--medium)}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer;font-size:12.5px;color:var(--ink-2);transition:background .12s,border-color .12s}
+.btn:hover{background:var(--panel-2);border-color:#2c3f61;color:var(--ink)}
+.btn svg{width:14px;height:14px}
+.btn.sm{padding:3px 8px;font-size:12px}
+
+main{padding:22px 24px 40px;max-width:1500px;width:100%}
+.page{display:none}.page.active{display:block}
+.page-head{margin-bottom:16px}.page-head h1{font-size:18px;margin:0 0 2px;font-weight:600}.page-head p{margin:0;color:var(--muted);font-size:13px}
+
+/* ---------- cards / panels ---------- */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 12px;position:relative;overflow:hidden;transition:border-color .12s}
+.kpi:hover{border-color:#2c3f61}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--k,var(--accent))}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.kpi-label{font-size:12px;color:var(--muted);font-weight:500}
+.kpi-icon{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;background:color-mix(in srgb,var(--k,var(--accent)) 16%,transparent);color:var(--k,var(--accent))}
+.kpi-icon svg{width:16px;height:16px}
+.kpi-value{font-size:28px;font-weight:650;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi-sub{margin-top:6px;font-size:12px;color:var(--muted);min-height:18px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:16px}
+.panel-head{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
+.panel-head h2{margin:0;font-size:14px;font-weight:600}
+.panel-head .hint{color:var(--muted);font-size:12px}
+.panel-body{padding:16px}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.empty{color:var(--muted);padding:26px 16px;text-align:center;font-size:13px}
+
+/* ---------- badges ---------- */
+.pill{display:inline-block;padding:1px 8px;border-radius:4px;font-size:11px;font-weight:650;letter-spacing:.4px;text-transform:uppercase;border:1px solid transparent;white-space:nowrap}
+.pill.critical{color:var(--critical);background:var(--critical-bg);border-color:rgba(242,84,91,.35)}
+.pill.high{color:var(--high);background:var(--high-bg);border-color:rgba(240,136,62,.35)}
+.pill.medium{color:var(--medium);background:var(--medium-bg);border-color:rgba(227,179,65,.35)}
+.pill.low{color:var(--low);background:var(--low-bg);border-color:rgba(63,183,124,.35)}
+.pill.q{color:#fff;background:#3a1f2e;border-color:var(--critical)}
+.pill.neutral{color:var(--ink-2);background:var(--panel-2);border-color:var(--line)}
+.pill.ok{color:var(--low);background:var(--low-bg);border-color:rgba(63,183,124,.35)}
+.tag{display:inline-block;padding:0 7px;border-radius:4px;background:var(--panel-2);border:1px solid var(--line);font-size:11.5px;color:var(--ink-2);margin-right:4px}
+
+/* ---------- toolbar ---------- */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line-soft)}
+.toolbar input,.toolbar select,.sel{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:6px 10px;font:inherit;font-size:13px;min-height:32px}
+.toolbar input{flex:1 1 200px;min-width:0}
+.toolbar input::placeholder{color:var(--muted)}
+.toolbar .count-label{margin-left:auto;font-size:12px;color:var(--muted)}
+
+/* ---------- tables ---------- */
+.tbl-scroll{overflow-x:auto}
+table.rt{width:100%;border-collapse:collapse;font-size:13px}
+.rt th{text-align:left;padding:9px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600;white-space:nowrap;background:var(--panel);border-bottom:1px solid var(--line);user-select:none}
+.rt th[data-sort]{cursor:pointer}.rt th[data-sort]:hover{color:var(--ink)}
+.rt th[data-sort]::after{content:"\2195";margin-left:5px;opacity:.35;font-size:10px}
+.rt th.asc::after{content:"\25B2";opacity:1;color:var(--accent)}.rt th.desc::after{content:"\25BC";opacity:1;color:var(--accent)}
+.rt td{padding:9px 12px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.rt tr.main{cursor:pointer;transition:background .1s}
+.rt tbody:hover tr.main{background:var(--panel-2)}
+.rt tbody.q-row tr.main{box-shadow:inset 3px 0 0 var(--critical);background:rgba(242,84,91,.05)}
+.rt .chev{width:28px;padding-right:0;color:var(--muted)}
+.rt .chev svg{width:14px;height:14px;transition:transform .15s;display:block}
+.rt tbody.open .chev svg{transform:rotate(90deg)}
+.rt tr.detail{display:none}
+.rt tbody.open tr.detail{display:table-row}
+.rt tr.detail>td{background:var(--bg);padding:14px 16px 16px 40px;border-bottom:1px solid var(--line)}
+.rt tbody.hide{display:none}
+.rt .num{text-align:right;font-variant-numeric:tabular-nums}
+.rt .dim{color:var(--muted)}
+.rt .clip{max-width:min(380px,26vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dev b{display:block;font-weight:600}.dev .mono{color:var(--muted)}
+.score{display:flex;align-items:center;gap:9px;min-width:120px}
+.score .meter{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden;min-width:60px}
+.score .meter i{display:block;height:100%;border-radius:3px}
+.score b{width:28px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- detail blocks ---------- */
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.detail h4{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:600}
+.detail p{margin:0 0 6px;color:var(--ink-2)}
+.detail ul{margin:0;padding-left:18px;color:var(--ink-2)}.detail li{margin-bottom:4px}
+.sig{display:grid;grid-template-columns:120px 1fr 38px;align-items:center;gap:8px;margin-bottom:6px;font-size:12.5px;color:var(--ink-2)}
+.sig .meter{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.sig .meter i{display:block;height:100%;background:var(--accent)}
+.sig span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0;font-size:12.5px}
+dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;color:var(--ink-2);word-break:break-word}
+.linkbtn{background:none;border:0;color:var(--accent);cursor:pointer;padding:0;font-size:12.5px}.linkbtn:hover{text-decoration:underline}
+
+/* ---------- charts ---------- */
+.chart-wrap{position:relative}
+.chart-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-bottom:8px}
+.chart-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.chart-legend i.line{height:0;border-top:2px dashed var(--medium);width:16px;border-radius:0;vertical-align:3px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .grid{stroke:var(--line-soft);stroke-width:1}
+.chart .axis{fill:var(--muted);font-size:11px}
+.chart .xline{stroke:var(--line);stroke-width:1}
+.tip{position:absolute;pointer-events:none;background:#0a1220;border:1px solid #2c3f61;border-radius:6px;padding:7px 10px;font-size:12px;line-height:1.45;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.45);z-index:5;display:none}
+.tip b{display:block;color:var(--ink)}.tip span{color:var(--ink-2)}
+.chart-note{font-size:12px;color:var(--muted);margin:10px 0 0}
+
+/* ---------- ATT&CK ---------- */
+.tech{display:inline-block;padding:0 6px;margin:0 4px 2px 0;border-radius:4px;border:1px solid rgba(44,196,216,.4);background:rgba(44,196,216,.1);color:var(--cyan);font:600 11.5px var(--mono)}
+.attack{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.tactic{border:1px solid var(--line);border-radius:6px;padding:10px;background:var(--bg);font-size:12px;position:relative;min-height:92px}
+.tactic b{display:block;font-size:11.5px;margin:0 0 6px;padding-right:22px;color:var(--ink-2)}
+.tactic ul{margin:0 0 4px;padding-left:15px;color:var(--ink-2)}
+.tactic-n{position:absolute;top:8px;right:9px;font-weight:650;font-size:15px;color:var(--muted)}
+.tactic.hit{border-color:rgba(44,196,216,.45);background:rgba(44,196,216,.06)}
+.tactic.hit .tactic-n{color:var(--cyan)}
+.tactic.hit b{color:var(--ink)}
+@media(max-width:1280px){.attack{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.attack{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- quarantine cards ---------- */
+.qcard{border:1px solid rgba(242,84,91,.4);background:linear-gradient(0deg,rgba(242,84,91,.04),rgba(242,84,91,.04)),var(--panel);border-radius:var(--radius);margin-bottom:12px}
+.qcard-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line-soft)}
+.qcard-head h3{margin:0;font-size:15px}
+.qcard-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;padding:14px 16px}
+.script{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin-bottom:6px}
+.script code{flex:1;overflow-wrap:anywhere;color:var(--ink)}
+.steps{margin:6px 0 0;padding-left:18px;color:var(--ink-2)}.steps li{margin-bottom:4px}
+.note{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:12px 14px;color:var(--ink-2);font-size:13px;margin-bottom:14px}
+
+/* ---------- responsive ---------- */
+@media(max-width:1280px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1024px){.grid-2{grid-template-columns:1fr}}
+@media(max-width:900px){
+  .app{display:block}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:250px;transform:translateX(-100%);transition:transform .2s}
+  body.nav-open .sidebar{transform:none}
+  body.nav-open .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:25}
+  .menu-btn{display:block}
+  .topbar,main{padding-left:14px;padding-right:14px}
+}
+@media(max-width:760px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chip.hide-sm{display:none}
+  .rt thead{display:none}
+  .rt,.rt tbody,.rt tr,.rt td{display:block;width:100%}
+  .rt tbody{border-bottom:1px solid var(--line);padding:8px 0}
+  .rt tr.main td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 14px;text-align:right}
+  .rt tr.main td::before{content:attr(data-label);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;text-align:left;flex:none;padding-top:2px}
+  .rt tr.main td.chev{display:none}
+  .rt .clip{max-width:none;white-space:normal}
+  .rt tbody.open tr.detail{display:block}
+  .rt tr.detail>td{padding:12px 14px}
+  .score{min-width:0;justify-content:flex-end}
+  .toolbar input{flex-basis:100%}.toolbar .count-label{margin-left:0;flex-basis:100%}
+  .sig{grid-template-columns:100px 1fr 36px}
+}
+@media(max-width:420px){.kpis{grid-template-columns:1fr}.top-title small{display:none}}
+@media print{.sidebar,.topbar{display:none}.app{display:block}.page{display:block!important}}
+</style></head><body>
+<div class="app">
+<aside class="sidebar"><div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><b>IoT Security Monitor</b><span>Network behavior analytics</span></div></div>
+<nav class="nav" aria-label="Main"><div class="nav-label">Monitor</div>
+<a href="#overview" data-page="overview" data-title="Overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></a><a href="#inventory" data-page="inventory" data-title="Device Inventory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M7 7h.01M7 17h.01"/></svg><span>Device Inventory</span><span class="count">9</span></a><a href="#threats" data-page="threats" data-title="Threat Detection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Threat Detection</span></a>
+<div class="nav-label">Response</div>
+<a href="#findings" data-page="findings" data-title="Findings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Findings</span><span class="count alert">2</span></a><a href="#alerts" data-page="alerts" data-title="Alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Alerts</span><span class="count">2</span></a><a href="#quarantine" data-page="quarantine" data-title="Quarantined Devices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Quarantined Devices</span><span class="count alert">1</span></a>
+</nav><div class="sidebar-foot">Capture<br><b>2026-10-06 00:00 to 2026-10-06 05:59 UTC</b></div></aside>
+<div class="scrim"></div>
+<div class="content">
+<header class="topbar"><button class="menu-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<div class="top-title" id="page-title">Overview<small>IoT Security Monitor</small></div>
+<span class="chip"><span class="dot critical"></span><b>Critical threats detected</b></span>
+<span class="chip hide-sm">Range <b>2026-10-06 00:00 to 2026-10-06 05:59 UTC</b></span>
+<span class="chip hide-sm">Updated <b>2026-11-18 04:15:25 UTC</b></span>
+<span class="chip hide-sm">Snapshot</span>
+<button class="btn" id="refresh" title="Reload this page (regenerate it with python -m iotmon detect ...)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>Refresh</button></header>
+<main>
+<section class="page" data-page="overview"><div class="page-head"><h1>Overview</h1><p>Security posture of the monitored IoT network for the selected capture.</p></div>
+<div class="kpis"><div class="kpi" style="--k:#4c8dff"><div class="kpi-top"><span class="kpi-label">Devices monitored</span><span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span></div><div class="kpi-value">5</div><div class="kpi-sub">9 on the network, all registered</div></div><div class="kpi" style="--k:#2cc4d8"><div class="kpi-top"><span class="kpi-label">Total findings</span><span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></span></div><div class="kpi-value">2</div><div class="kpi-sub"><span class="pill critical">1 critical</span> <span class="pill high">1 high</span></div></div><div class="kpi" style="--k:#f2545b"><div class="kpi-top"><span class="kpi-label">High / critical findings</span><span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16.5h.01"/></svg></span></div><div class="kpi-value">2</div><div class="kpi-sub">Needs analyst attention</div></div><div class="kpi" style="--k:#e3b341"><div class="kpi-top"><span class="kpi-label">Alerts sent</span><span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span></div><div class="kpi-value">2</div><div class="kpi-sub">console, file</div></div><div class="kpi" style="--k:#f2545b"><div class="kpi-top"><span class="kpi-label">Quarantined devices</span><span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></div><div class="kpi-value">1</div><div class="kpi-sub">thermostat-07</div></div><div class="kpi" style="--k:#f2545b"><div class="kpi-top"><span class="kpi-label">Highest risk score</span><span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/></svg></span></div><div class="kpi-value">100</div><div class="kpi-sub"><b>thermostat-07</b> <span class="pill critical">critical</span></div></div></div>
+<div class="panel"><div class="panel-head"><h2>MITRE ATT&amp;CK coverage</h2><span class="hint">Tactics observed in this capture, mapped from the findings (a plausible match, not proof).</span></div><div class="panel-body"><div class="attack"><div class="tactic"><span class="tactic-n">0</span><b>Initial Access</b><span class="dim">No findings</span></div><div class="tactic"><span class="tactic-n">0</span><b>Credential Access</b><span class="dim">No findings</span></div><div class="tactic hit"><span class="tactic-n">1</span><b>Discovery</b><ul><li>T1046 Network Service Discovery</li></ul><span class="dim">thermostat-07</span></div><div class="tactic"><span class="tactic-n">0</span><b>Lateral Movement</b><span class="dim">No findings</span></div><div class="tactic hit"><span class="tactic-n">1</span><b>Command and Control</b><ul><li>T1071 Application Layer Protocol</li></ul><span class="dim">thermostat-07</span></div><div class="tactic"><span class="tactic-n">0</span><b>Exfiltration</b><span class="dim">No findings</span></div><div class="tactic"><span class="tactic-n">0</span><b>Impact</b><span class="dim">No findings</span></div></div></div></div>
+<div class="panel"><div class="panel-head"><h2>Device risk ranking</h2><span class="hint">Score 0-100. Low under 40, medium 40-69, high 70-84, critical 85+. Click a row for details.</span></div><div class="tbl"><div class="toolbar"><input type="search" data-search placeholder="Search devices, IPs, reasons…" aria-label="Search devices, IPs, reasons…"><select data-field="band" aria-label="All bands"><option value="">All bands</option><option value="critical">critical</option><option value="high">high</option><option value="medium">medium</option><option value="low">low</option></select><select data-field="quarantine" aria-label="Any quarantine status"><option value="">Any quarantine status</option><option value="Quarantined">Quarantined</option><option value="Not quarantined">Not quarantined</option></select><span class="count-label"></span></div><div class="tbl-scroll"><table class="rt"><thead><tr><th class="chev" aria-label="Expand"></th><th data-sort="text">Device</th><th data-sort="text">IP</th><th data-sort="text">Type</th><th data-sort="num">Risk score</th><th data-sort="num">Band</th><th>Top reason</th></tr></thead><tbody class="rec q-row" data-band="critical" data-quarantine="Quarantined" data-search="thermostat-07 10.20.0.14 thermostat critical 24:6f:28:aa:00:14 thermostat-07 (10.20.0.14) is beaconing to new external server 203.0.113.50:4444/tcp: 49 connections, about every 297 s (timing variation 3%) thermostat-07 (10.20.0.14) made 4 unanswered connection attempts to internal hosts 10.20.0.5 (22), 10.20.0.9 (22/445/3389) - looks like a lateral-movement scan"><tr class="main" tabindex="0" aria-expanded="false"><td class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></td><td data-label="Device" data-v="thermostat-07"><div class="dev"><b>thermostat-07</b></div> <span class="pill q">quarantined</span></td><td data-label="IP" data-v="10.20.0.14"><span class="mono">10.20.0.14</span></td><td data-label="Type" data-v="thermostat">thermostat</td><td data-label="Risk score" data-v="100"><div class="score"><span class="meter"><i style="width:100%;background:#f2545b"></i></span><b>100</b></div></td><td data-label="Band" data-v="4"><span class="pill critical">critical</span></td><td data-label="Top reason"><div class="clip">thermostat-07 (10.20.0.14) is beaconing to NEW external server 203.0.113.50:4444/tcp: 49 connections, about every 297 s (timing variation 3%)</div></td></tr><tr class="detail"><td colspan="7"><div class="detail"><div class="detail-grid"><div><h4>Why this score</h4><ul><li>thermostat-07 (10.20.0.14) is beaconing to NEW external server 203.0.113.50:4444/tcp: 49 connections, about every 297 s (timing variation 3%)</li><li>thermostat-07 (10.20.0.14) made 4 unanswered connection attempts to internal hosts 10.20.0.5 (22), 10.20.0.9 (22/445/3389) - looks like a lateral-movement scan</li></ul></div><div><h4>Signal strength (0 to 1)</h4><div class="sig"><span>New destination</span><span class="meter"><i style="width:100%"></i></span><span>1.00</span></div><div class="sig"><span>Beaconing</span><span class="meter"><i style="width:100%"></i></span><span>1.00</span></div><div class="sig"><span>Volume anomaly</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Unauthorized</span><span class="meter"><i style="width:100%"></i></span><span>1.00</span></div></div><div><h4>Related findings</h4><ul><li><span class="pill critical">critical</span> Beaconing &middot; <code>203.0.113.50:4444/tcp</code></li><li><span class="pill high">high</span> Unauthorized Attempts &middot; <code>10.20.0.5, 10.20.0.9</code></li></ul><p><button class="linkbtn" data-goto-findings="thermostat-07">Open in Findings &rarr;</button></p></div><div><h4>Device</h4><dl class="kv"><dt>MAC</dt><dd><code>24:6f:28:aa:00:14</code></dd><dt>Role</dt><dd>iot</dd><dt>Registered</dt><dd>yes</dd><dt>Quarantine</dt><dd>Quarantined</dd></dl></div></div></div></td></tr></tbody><tbody class="rec" data-band="low" data-quarantine="Not quarantined" data-search="badge-reader-02 10.20.0.45 badge_reader low dc:a6:32:dd:00:45"><tr class="main" tabindex="0" aria-expanded="false"><td class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></td><td data-label="Device" data-v="badge-reader-02"><div class="dev"><b>badge-reader-02</b></div></td><td data-label="IP" data-v="10.20.0.45"><span class="mono">10.20.0.45</span></td><td data-label="Type" data-v="badge_reader">badge_reader</td><td data-label="Risk score" data-v="0"><div class="score"><span class="meter"><i style="width:0%;background:#3fb77c"></i></span><b>0</b></div></td><td data-label="Band" data-v="1"><span class="pill low">low</span></td><td data-label="Top reason"><div class="clip"><span class="dim">Normal behavior</span></div></td></tr><tr class="detail"><td colspan="7"><div class="detail"><div class="detail-grid"><div><h4>Why this score</h4><p class="dim">Traffic matches the baseline.</p></div><div><h4>Signal strength (0 to 1)</h4><div class="sig"><span>New destination</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Beaconing</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Volume anomaly</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Unauthorized</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div></div><div><h4>Related findings</h4><p class="dim">No findings for this device.</p></div><div><h4>Device</h4><dl class="kv"><dt>MAC</dt><dd><code>dc:a6:32:dd:00:45</code></dd><dt>Role</dt><dd>iot</dd><dt>Registered</dt><dd>yes</dd><dt>Quarantine</dt><dd>Not quarantined</dd></dl></div></div></div></td></tr></tbody><tbody class="rec" data-band="low" data-quarantine="Not quarantined" data-search="ipcam-03 10.20.0.31 ip_camera low dc:a6:32:bb:00:31"><tr class="main" tabindex="0" aria-expanded="false"><td class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></td><td data-label="Device" data-v="ipcam-03"><div class="dev"><b>ipcam-03</b></div></td><td data-label="IP" data-v="10.20.0.31"><span class="mono">10.20.0.31</span></td><td data-label="Type" data-v="ip_camera">ip_camera</td><td data-label="Risk score" data-v="0"><div class="score"><span class="meter"><i style="width:0%;background:#3fb77c"></i></span><b>0</b></div></td><td data-label="Band" data-v="1"><span class="pill low">low</span></td><td data-label="Top reason"><div class="clip"><span class="dim">Normal behavior</span></div></td></tr><tr class="detail"><td colspan="7"><div class="detail"><div class="detail-grid"><div><h4>Why this score</h4><p class="dim">Traffic matches the baseline.</p></div><div><h4>Signal strength (0 to 1)</h4><div class="sig"><span>New destination</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Beaconing</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Volume anomaly</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Unauthorized</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div></div><div><h4>Related findings</h4><p class="dim">No findings for this device.</p></div><div><h4>Device</h4><dl class="kv"><dt>MAC</dt><dd><code>dc:a6:32:bb:00:31</code></dd><dt>Role</dt><dd>iot</dd><dt>Registered</dt><dd>yes</dd><dt>Quarantine</dt><dd>Not quarantined</dd></dl></div></div></div></td></tr></tbody><tbody class="rec" data-band="low" data-quarantine="Not quarantined" data-search="smartlight-11 10.20.0.52 smart_light low 24:6f:28:cc:00:52"><tr class="main" tabindex="0" aria-expanded="false"><td class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></td><td data-label="Device" data-v="smartlight-11"><div class="dev"><b>smartlight-11</b></div></td><td data-label="IP" data-v="10.20.0.52"><span class="mono">10.20.0.52</span></td><td data-label="Type" data-v="smart_light">smart_light</td><td data-label="Risk score" data-v="0"><div class="score"><span class="meter"><i style="width:0%;background:#3fb77c"></i></span><b>0</b></div></td><td data-label="Band" data-v="1"><span class="pill low">low</span></td><td data-label="Top reason"><div class="clip"><span class="dim">Normal behavior</span></div></td></tr><tr class="detail"><td colspan="7"><div class="detail"><div class="detail-grid"><div><h4>Why this score</h4><p class="dim">Traffic matches the baseline.</p></div><div><h4>Signal strength (0 to 1)</h4><div class="sig"><span>New destination</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Beaconing</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Volume anomaly</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Unauthorized</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div></div><div><h4>Related findings</h4><p class="dim">No findings for this device.</p></div><div><h4>Device</h4><dl class="kv"><dt>MAC</dt><dd><code>24:6f:28:cc:00:52</code></dd><dt>Role</dt><dd>iot</dd><dt>Registered</dt><dd>yes</dd><dt>Quarantine</dt><dd>Not quarantined</dd></dl></div></div></div></td></tr></tbody><tbody class="rec" data-band="low" data-quarantine="Not quarantined" data-search="thermostat-08 10.20.0.15 thermostat low 24:6f:28:aa:00:15"><tr class="main" tabindex="0" aria-expanded="false"><td class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></td><td data-label="Device" data-v="thermostat-08"><div class="dev"><b>thermostat-08</b></div></td><td data-label="IP" data-v="10.20.0.15"><span class="mono">10.20.0.15</span></td><td data-label="Type" data-v="thermostat">thermostat</td><td data-label="Risk score" data-v="0"><div class="score"><span class="meter"><i style="width:0%;background:#3fb77c"></i></span><b>0</b></div></td><td data-label="Band" data-v="1"><span class="pill low">low</span></td><td data-label="Top reason"><div class="clip"><span class="dim">Normal behavior</span></div></td></tr><tr class="detail"><td colspan="7"><div class="detail"><div class="detail-grid"><div><h4>Why this score</h4><p class="dim">Traffic matches the baseline.</p></div><div><h4>Signal strength (0 to 1)</h4><div class="sig"><span>New destination</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Beaconing</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Volume anomaly</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Unauthorized</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div></div><div><h4>Related findings</h4><p class="dim">No findings for this device.</p></div><div><h4>Device</h4><dl class="kv"><dt>MAC</dt><dd><code>24:6f:28:aa:00:15</code></dd><dt>Role</dt><dd>iot</dd><dt>Registered</dt><dd>yes</dd><dt>Quarantine</dt><dd>Not quarantined</dd></dl></div></div></div></td></tr></tbody></table></div><p class="empty empty-filter" style="display:none">No rows match the current search or filters.</p></div></div></section>
+<section class="page" data-page="inventory"><div class="page-head"><h1>Device Inventory</h1><p>Every device seen on the network and whether it is in the asset register.</p></div>
+<div class="panel"><div class="tbl"><div class="toolbar"><input type="search" data-search placeholder="Search name, IP, MAC, vendor…" aria-label="Search name, IP, MAC, vendor…"><select data-field="type" aria-label="All types"><option value="">All types</option><option value="access_server">access_server</option><option value="badge_reader">badge_reader</option><option value="bms_controller">bms_controller</option><option value="gateway">gateway</option><option value="ip_camera">ip_camera</option><option value="nvr">nvr</option><option value="smart_light">smart_light</option><option value="thermostat">thermostat</option></select><select data-field="role" aria-label="All roles"><option value="">All roles</option><option value="infrastructure">infrastructure</option><option value="iot">iot</option></select><select data-field="reg" aria-label="Any registration"><option value="">Any registration</option><option value="Registered">Registered</option><option value="Unregistered">Unregistered</option></select><span class="count-label"></span></div><div class="tbl-scroll"><table class="rt"><thead><tr><th class="chev" aria-label="Expand"></th><th data-sort="text">Device</th><th data-sort="text">IP</th><th data-sort="text">Type</th><th data-sort="text">Vendor</th><th data-sort="num">Registration</th><th data-sort="num" class="num">Conversations</th><th>Internet peers</th><th data-sort="num">Risk</th></tr></thead><tbody class="rec" data-type="gateway" data-role="infrastructure" data-reg="Registered" data-search="gateway-01 10.20.0.1 02:00:5e:00:00:01 gateway locally administered (lab infrastructure) infrastructure"><tr class="main" tabindex="0" aria-expanded="false"><td class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></td><td data-label="Device" data-v="gateway-01"><div class="dev"><b>gateway-01</b></div></td><td data-label="IP" data-v="10.20.0.1"><span class="mono">10.20.0.1</span></td><td data-label="Type" data-v="gateway">gateway</td><td data-label="Vendor" data-v="Locally administered (lab infrastructure)">Locally administered (lab infrastructure)</td><td data-label="Registration" data-v="1"><span class="pill ok">Registered</span></td><td data-label="Conversations" data-v="18" class="num">18</td><td data-label="Internet peers"><span class="dim">-</span></td><td data-label="Risk" data-v="-1"><span class="dim">n/a (infrastructure)</span></td></tr><tr class="detail"><td colspan="9"><div class="detail"><div class="detail-grid"><div><h4>Identity</h4><dl class="kv"><dt>MAC</dt><dd><code>02:00:5e:00:00:01</code></dd><dt>Vendor</dt><dd>Locally administered (lab infrastructure)</dd><dt>Role</dt><dd>infrastructure</dd><dt>First seen (UTC)</dt><dd>2026-10-06 00:26</dd><dt>Last seen (UTC)</dt><dd>2026-10-06 05:50</dd></dl></div><div><h4>Traffic</h4><dl class="kv"><dt>Flows initiated</dt><dd>0</dd><dt>Flows received</dt><dd>18</dd><dt>Bytes sent</dt><dd>2.1 KB</dd><dt>Bytes received</dt><dd>2.1 KB</dd></dl></div><div><h4>Internet peers</h4><p class="dim">No internet connections.</p></div></div></div></td></tr></tbody><tbody class="rec" data-type="bms_controller" data-role="infrastructure" data-reg="Registered" data-search="bms-controller 10.20.0.2 02:00:5e:00:00:02 bms_controller locally administered (lab infrastructure) infrastructure"><tr class="main" tabindex="0" aria-expanded="false"><td class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></td><td data-label="Device" data-v="bms-controller"><div class="dev"><b>bms-controller</b></div></td><td data-label="IP" data-v="10.20.0.2"><span class="mono">10.20.0.2</span></td><td data-label="Type" data-v="bms_controller">bms_controller</td><td data-label="Vendor" data-v="Locally administered (lab infrastructure)">Locally administered (lab infrastructure)</td><td data-label="Registration" data-v="1"><span class="pill ok">Registered</span></td><td data-label="Conversations" data-v="769" class="num">769</td><td data-label="Internet peers"><span class="dim">-</span></td><td data-label="Risk" data-v="-1"><span class="dim">n/a (infrastructure)</span></td></tr><tr class="detail"><td colspan="9"><div class="detail"><div class="detail-grid"><div><h4>Identity</h4><dl class="kv"><dt>MAC</dt><dd><code>02:00:5e:00:00:02</code></dd><dt>Vendor</dt><dd>Locally administered (lab infrastructure)</dd><dt>Role</dt><dd>infrastructure</dd><dt>First seen (UTC)</dt><dd>2026-10-06 00:00</dd><dt>Last seen (UTC)</dt><dd>2026-10-06 05:59</dd></dl></div><div><h4>Traffic</h4><dl class="kv"><dt>Flows initiated</dt><dd>0</dd><dt>Flows received</dt><dd>769</dd><dt>Bytes sent</dt><dd>105.4 KB</dd><dt>Bytes received</dt><dd>104.3 KB</dd></dl></div><div><h4>Internet peers</h4><p class="dim">No internet connections.</p></div></div></div></td></tr></tbody><tbody class="rec" data-type="nvr" data-role="infrastructure" data-reg="Registered" data-search="nvr-01 10.20.0.5 02:00:5e:00:00:05 nvr locally administered (lab infrastructure) infrastructure"><tr class="main" tabindex="0" aria-expanded="false"><td class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></td><td data-label="Device" data-v="nvr-01"><div class="dev"><b>nvr-01</b></div></td><td data-label="IP" data-v="10.20.0.5"><span class="mono">10.20.0.5</span></td><td data-label="Type" data-v="nvr">nvr</td><td data-label="Vendor" data-v="Locally administered (lab infrastructure)">Locally administered (lab infrastructure)</td><td data-label="Registration" data-v="1"><span class="pill ok">Registered</span></td><td data-label="Conversations" data-v="182" class="num">182</td><td data-label="Internet peers"><span class="dim">-</span></td><td data-label="Risk" data-v="-1"><span class="dim">n/a (infrastructure)</span></td></tr><tr class="detail"><td colspan="9"><div class="detail"><div class="detail-grid"><div><h4>Identity</h4><dl class="kv"><dt>MAC</dt><dd><code>02:00:5e:00:00:05</code></dd><dt>Vendor</dt><dd>Locally administered (lab infrastructure)</dd><dt>Role</dt><dd>infrastructure</dd><dt>First seen (UTC)</dt><dd>2026-10-06 00:00</dd><dt>Last seen (UTC)</dt><dd>2026-10-06 05:59</dd></dl></div><div><h4>Traffic</h4><dl class="kv"><dt>Flows initiated</dt><dd>0</dd><dt>Flows received</dt><dd>182</dd><dt>Bytes sent</dt><dd>83.6 KB</dd><dt>Bytes received</dt><dd>2.3 MB</dd></dl></div><div><h4>Internet peers</h4><p class="dim">No internet connections.</p></div></div></div></td></tr></tbody><tbody class="rec" data-type="access_server" data-role="infrastructure" data-reg="Registered" data-search="access-server 10.20.0.9 02:00:5e:00:00:09 access_server locally administered (lab infrastructure) infrastructure"><tr class="main" tabindex="0" aria-expanded="false"><td class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></td><td data-label="Device" data-v="access-server"><div class="dev"><b>access-server</b></div></td><td data-label="IP" data-v="10.20.0.9"><span class="mono">10.20.0.9</span></td><td data-label="Type" data-v="access_server">access_server</td><td data-label="Vendor" data-v="Locally administered (lab infrastructure)">Locally administered (lab infrastructure)</td><td data-label="Registration" data-v="1"><span class="pill ok">Registered</span></td><td data-label="Conversations" data-v="82" class="num">82</td><td data-label="Internet peers"><span class="dim">-</span></td><td data-label="Risk" data-v="-1"><span class="dim">n/a (infrastructure)</span></td></tr><tr class="detail"><td colspan="9"><div class="detail"><div class="detail-grid"><div><h4>Identity</h4><dl class="kv"><dt>MAC</dt><dd><code>02:00:5e:00:00:09</code></dd><dt>Vendor</dt><dd>Locally administered (lab infrastructure)</dd><dt>Role</dt><dd>infrastructure</dd><dt>First seen (UTC)</dt><dd>2026-10-06 00:03</dd><dt>Last seen (UTC)</dt><dd>2026-10-06 05:58</dd></dl></div><div><h4>Traffic</h4><dl class="kv"><dt>Flows initiated</dt><dd>0</dd><dt>Flows received</dt><dd>82</dd><dt>Bytes sent</dt><dd>8.6 KB</dd><dt>Bytes received</dt><dd>14.9 KB</dd></dl></div><div><h4>Internet peers</h4><p class="dim">No internet connections.</p></div></div></div></td></tr></tbody><tbody class="rec q-row" data-type="thermostat" data-role="iot" data-reg="Registered" data-search="thermostat-07 10.20.0.14 24:6f:28:aa:00:14 thermostat espressif iot 203.0.113.50"><tr class="main" tabindex="0" aria-expanded="false"><td class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></td><td data-label="Device" data-v="thermostat-07"><div class="dev"><b>thermostat-07</b></div> <span class="pill q">quarantined</span></td><td data-label="IP" data-v="10.20.0.14"><span class="mono">10.20.0.14</span></td><td data-label="Type" data-v="thermostat">thermostat</td><td data-label="Vendor" data-v="Espressif">Espressif</td><td data-label="Registration" data-v="1"><span class="pill ok">Registered</span></td><td data-label="Conversations" data-v="83" class="num">83</td><td data-label="Internet peers"><code>203.0.113.50</code></td><td data-label="Risk" data-v="100"><div class="score"><span class="meter"><i style="width:100%;background:#f2545b"></i></span><b>100</b></div></td></tr><tr class="detail"><td colspan="9"><div class="detail"><div class="detail-grid"><div><h4>Identity</h4><dl class="kv"><dt>MAC</dt><dd><code>24:6f:28:aa:00:14</code></dd><dt>Vendor</dt><dd>Espressif</dd><dt>Role</dt><dd>iot</dd><dt>First seen (UTC)</dt><dd>2026-10-06 00:04</dd><dt>Last seen (UTC)</dt><dd>2026-10-06 05:59</dd></dl></div><div><h4>Traffic</h4><dl class="kv"><dt>Flows initiated</dt><dd>83</dd><dt>Flows received</dt><dd>0</dd><dt>Bytes sent</dt><dd>37.0 KB</dd><dt>Bytes received</dt><dd>20.7 KB</dd></dl></div><div><h4>Internet peers</h4><ul><li><code>203.0.113.50</code></li></ul></div></div></div></td></tr></tbody><tbody class="rec" data-type="thermostat" data-role="iot" data-reg="Registered" data-search="thermostat-08 10.20.0.15 24:6f:28:aa:00:15 thermostat espressif iot"><tr class="main" tabindex="0" aria-expanded="false"><td class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></td><td data-label="Device" data-v="thermostat-08"><div class="dev"><b>thermostat-08</b></div></td><td data-label="IP" data-v="10.20.0.15"><span class="mono">10.20.0.15</span></td><td data-label="Type" data-v="thermostat">thermostat</td><td data-label="Vendor" data-v="Espressif">Espressif</td><td data-label="Registration" data-v="1"><span class="pill ok">Registered</span></td><td data-label="Conversations" data-v="30" class="num">30</td><td data-label="Internet peers"><span class="dim">-</span></td><td data-label="Risk" data-v="0"><div class="score"><span class="meter"><i style="width:0%;background:#3fb77c"></i></span><b>0</b></div></td></tr><tr class="detail"><td colspan="9"><div class="detail"><div class="detail-grid"><div><h4>Identity</h4><dl class="kv"><dt>MAC</dt><dd><code>24:6f:28:aa:00:15</code></dd><dt>Vendor</dt><dd>Espressif</dd><dt>Role</dt><dd>iot</dd><dt>First seen (UTC)</dt><dd>2026-10-06 00:05</dd><dt>Last seen (UTC)</dt><dd>2026-10-06 05:50</dd></dl></div><div><h4>Traffic</h4><dl class="kv"><dt>Flows initiated</dt><dd>30</dd><dt>Flows received</dt><dd>0</dd><dt>Bytes sent</dt><dd>16.2 KB</dd><dt>Bytes received</dt><dd>9.5 KB</dd></dl></div><div><h4>Internet peers</h4><p class="dim">No internet connections.</p></div></div></div></td></tr></tbody><tbody class="rec" data-type="ip_camera" data-role="iot" data-reg="Registered" data-search="ipcam-03 10.20.0.31 dc:a6:32:bb:00:31 ip_camera raspberry pi trading iot 198.51.100.20"><tr class="main" tabindex="0" aria-expanded="false"><td class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></td><td data-label="Device" data-v="ipcam-03"><div class="dev"><b>ipcam-03</b></div></td><td data-label="IP" data-v="10.20.0.31"><span class="mono">10.20.0.31</span></td><td data-label="Type" data-v="ip_camera">ip_camera</td><td data-label="Vendor" data-v="Raspberry Pi Trading">Raspberry Pi Trading</td><td data-label="Registration" data-v="1"><span class="pill ok">Registered</span></td><td data-label="Conversations" data-v="188" class="num">188</td><td data-label="Internet peers"><code>198.51.100.20</code></td><td data-label="Risk" data-v="0"><div class="score"><span class="meter"><i style="width:0%;background:#3fb77c"></i></span><b>0</b></div></td></tr><tr class="detail"><td colspan="9"><div class="detail"><div class="detail-grid"><div><h4>Identity</h4><dl class="kv"><dt>MAC</dt><dd><code>dc:a6:32:bb:00:31</code></dd><dt>Vendor</dt><dd>Raspberry Pi Trading</dd><dt>Role</dt><dd>iot</dd><dt>First seen (UTC)</dt><dd>2026-10-06 00:00</dd><dt>Last seen (UTC)</dt><dd>2026-10-06 05:59</dd></dl></div><div><h4>Traffic</h4><dl class="kv"><dt>Flows initiated</dt><dd>188</dd><dt>Flows received</dt><dd>0</dd><dt>Bytes sent</dt><dd>2.3 MB</dd><dt>Bytes received</dt><dd>90.7 KB</dd></dl></div><div><h4>Internet peers</h4><ul><li><code>198.51.100.20</code></li></ul></div></div></div></td></tr></tbody><tbody class="rec" data-type="badge_reader" data-role="iot" data-reg="Registered" data-search="badge-reader-02 10.20.0.45 dc:a6:32:dd:00:45 badge_reader raspberry pi trading iot"><tr class="main" tabindex="0" aria-expanded="false"><td class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></td><td data-label="Device" data-v="badge-reader-02"><div class="dev"><b>badge-reader-02</b></div></td><td data-label="IP" data-v="10.20.0.45"><span class="mono">10.20.0.45</span></td><td data-label="Type" data-v="badge_reader">badge_reader</td><td data-label="Vendor" data-v="Raspberry Pi Trading">Raspberry Pi Trading</td><td data-label="Registration" data-v="1"><span class="pill ok">Registered</span></td><td data-label="Conversations" data-v="79" class="num">79</td><td data-label="Internet peers"><span class="dim">-</span></td><td data-label="Risk" data-v="0"><div class="score"><span class="meter"><i style="width:0%;background:#3fb77c"></i></span><b>0</b></div></td></tr><tr class="detail"><td colspan="9"><div class="detail"><div class="detail-grid"><div><h4>Identity</h4><dl class="kv"><dt>MAC</dt><dd><code>dc:a6:32:dd:00:45</code></dd><dt>Vendor</dt><dd>Raspberry Pi Trading</dd><dt>Role</dt><dd>iot</dd><dt>First seen (UTC)</dt><dd>2026-10-06 00:03</dd><dt>Last seen (UTC)</dt><dd>2026-10-06 05:58</dd></dl></div><div><h4>Traffic</h4><dl class="kv"><dt>Flows initiated</dt><dd>79</dd><dt>Flows received</dt><dd>0</dd><dt>Bytes sent</dt><dd>14.4 KB</dd><dt>Bytes received</dt><dd>8.6 KB</dd></dl></div><div><h4>Internet peers</h4><p class="dim">No internet connections.</p></div></div></div></td></tr></tbody><tbody class="rec" data-type="smart_light" data-role="iot" data-reg="Registered" data-search="smartlight-11 10.20.0.52 24:6f:28:cc:00:52 smart_light espressif iot"><tr class="main" tabindex="0" aria-expanded="false"><td class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></td><td data-label="Device" data-v="smartlight-11"><div class="dev"><b>smartlight-11</b></div></td><td data-label="IP" data-v="10.20.0.52"><span class="mono">10.20.0.52</span></td><td data-label="Type" data-v="smart_light">smart_light</td><td data-label="Vendor" data-v="Espressif">Espressif</td><td data-label="Registration" data-v="1"><span class="pill ok">Registered</span></td><td data-label="Conversations" data-v="721" class="num">721</td><td data-label="Internet peers"><span class="dim">-</span></td><td data-label="Risk" data-v="0"><div class="score"><span class="meter"><i style="width:0%;background:#3fb77c"></i></span><b>0</b></div></td></tr><tr class="detail"><td colspan="9"><div class="detail"><div class="detail-grid"><div><h4>Identity</h4><dl class="kv"><dt>MAC</dt><dd><code>24:6f:28:cc:00:52</code></dd><dt>Vendor</dt><dd>Espressif</dd><dt>Role</dt><dd>iot</dd><dt>First seen (UTC)</dt><dd>2026-10-06 00:00</dd><dt>Last seen (UTC)</dt><dd>2026-10-06 05:59</dd></dl></div><div><h4>Traffic</h4><dl class="kv"><dt>Flows initiated</dt><dd>721</dd><dt>Flows received</dt><dd>0</dd><dt>Bytes sent</dt><dd>73.5 KB</dd><dt>Bytes received</dt><dd>88.0 KB</dd></dl></div><div><h4>Internet peers</h4><p class="dim">No internet connections.</p></div></div></div></td></tr></tbody></table></div><p class="empty empty-filter" style="display:none">No rows match the current search or filters.</p></div></div></section>
+<section class="page" data-page="threats"><div class="page-head"><h1>Threat Detection</h1><p>Why a device is flagged, from the per-window traffic the detectors analyzed.</p></div>
+<div class="panel"><div class="panel-head"><h2>Device under analysis</h2>
+  <select class="sel" id="chart-device" aria-label="Device"><option value="thermostat-07" selected>thermostat-07 (risk 100)</option><option value="badge-reader-02">badge-reader-02 (risk 0)</option><option value="ipcam-03">ipcam-03 (risk 0)</option><option value="smartlight-11">smartlight-11 (risk 0)</option><option value="thermostat-08">thermostat-08 (risk 0)</option></select><span class="hint" id="chart-device-meta"></span></div>
+  <div class="panel-body"><div class="sigpanel" data-device="thermostat-07"><div class="detail-grid"><div class="detail"><h4>Risk 100 &middot; critical</h4><p>thermostat-07 (10.20.0.14) is beaconing to NEW external server 203.0.113.50:4444/tcp: 49 connections, about every 297 s (timing variation 3%)</p></div><div class="detail"><h4>Signal strength (0 to 1)</h4><div class="sig"><span>New destination</span><span class="meter"><i style="width:100%"></i></span><span>1.00</span></div><div class="sig"><span>Beaconing</span><span class="meter"><i style="width:100%"></i></span><span>1.00</span></div><div class="sig"><span>Volume anomaly</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Unauthorized</span><span class="meter"><i style="width:100%"></i></span><span>1.00</span></div></div></div></div><div class="sigpanel" data-device="badge-reader-02"><div class="detail-grid"><div class="detail"><h4>Risk 0 &middot; low</h4><p>Traffic matches the baseline.</p></div><div class="detail"><h4>Signal strength (0 to 1)</h4><div class="sig"><span>New destination</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Beaconing</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Volume anomaly</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Unauthorized</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div></div></div></div><div class="sigpanel" data-device="ipcam-03"><div class="detail-grid"><div class="detail"><h4>Risk 0 &middot; low</h4><p>Traffic matches the baseline.</p></div><div class="detail"><h4>Signal strength (0 to 1)</h4><div class="sig"><span>New destination</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Beaconing</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Volume anomaly</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Unauthorized</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div></div></div></div><div class="sigpanel" data-device="smartlight-11"><div class="detail-grid"><div class="detail"><h4>Risk 0 &middot; low</h4><p>Traffic matches the baseline.</p></div><div class="detail"><h4>Signal strength (0 to 1)</h4><div class="sig"><span>New destination</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Beaconing</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Volume anomaly</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Unauthorized</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div></div></div></div><div class="sigpanel" data-device="thermostat-08"><div class="detail-grid"><div class="detail"><h4>Risk 0 &middot; low</h4><p>Traffic matches the baseline.</p></div><div class="detail"><h4>Signal strength (0 to 1)</h4><div class="sig"><span>New destination</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Beaconing</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Volume anomaly</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div><div class="sig"><span>Unauthorized</span><span class="meter"><i style="width:0%"></i></span><span>0.00</span></div></div></div></div></div></div>
+<div class="grid-2">
+  <div class="panel"><div class="panel-head"><h2>Connections outside the baseline</h2><span class="hint">per 5 minutes, UTC</span></div><div class="panel-body">
+    <div class="chart-legend"><span><i style="background:#4c8dff"></i>Per-window connections to destinations the baseline has never seen</span></div>
+    <div class="chart chart-wrap" id="chart-novel"></div>
+    <p class="chart-note">A steady run of bars, one in almost every window, is the signature of beaconing.</p></div></div>
+  <div class="panel"><div class="panel-head"><h2>Bytes sent</h2><span class="hint">per 5 minutes, UTC</span></div><div class="panel-body">
+    <div class="chart-legend"><span><i style="background:#4c8dff"></i>Bytes sent</span><span><i style="background:#f2545b"></i>Above alert limit</span>
+      <span id="limit-legend"><i class="line"></i>Alert limit for this device type</span></div>
+    <div class="chart chart-wrap" id="chart-bytes"></div>
+    <p class="chart-note" id="no-limit-note" style="display:none">No baseline exists for this device type, so no alert limit can be drawn.</p></div></div>
+</div>
+<script type="application/json" id="series-data">{"t0": 1791244802.244584, "window": 300, "devices": {"thermostat-07": {"bytes": [608.0, 0.0, 0.0, 0.0, 594.0, 0.0, 681.0, 0.0, 118.0, 585.0, 0.0, 0.0, 671.0, 0.0, 0.0, 606.0, 0.0, 0.0, 716.0, 0.0, 118.0, 586.0, 0.0, 422.0, 679.0, 406.0, 422.0, 1040.0, 426.0, 758.0, 1475.0, 870.0, 118.0, 1420.0, 435.0, 430.0, 1036.0, 400.0, 392.0, 1151.0, 397.0, 427.0, 1078.0, 395.0, 513.0, 1023.0, 403.0, 0.0, 1060.0, 439.0, 400.0, 1413.0, 0.0, 412.0, 1038.0, 400.0, 533.0, 1093.0, 397.0, 812.0, 1076.0, 417.0, 395.0, 1045.0, 401.0, 443.0, 1015.0, 448.0, 514.0, 1028.0, 430.0, 430.0], "novel": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 3.0, 3.0, 2.0, 0.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 2.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "limit": 10000.0}, "badge-reader-02": {"bytes": [90.0, 90.0, 90.0, 90.0, 90.0, 1231.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 1123.0, 90.0, 90.0, 90.0, 90.0, 1299.0, 1400.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 1107.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 1182.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 1252.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0], "novel": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "limit": 10000.0}, "ipcam-03": {"bytes": [34905.0, 23755.0, 38313.0, 27232.0, 36746.0, 25523.0, 37546.0, 25837.0, 38908.0, 25403.0, 38572.0, 23369.0, 34946.0, 39702.0, 22975.0, 27270.0, 37391.0, 40006.0, 26417.0, 38091.0, 27176.0, 37287.0, 26665.0, 39351.0, 22956.0, 37134.0, 28624.0, 37732.0, 21886.0, 42955.0, 26162.0, 42205.0, 28364.0, 38002.0, 23244.0, 35014.0, 26845.0, 37678.0, 25642.0, 36948.0, 21610.0, 38908.0, 24197.0, 39874.0, 25065.0, 39015.0, 25354.0, 39385.0, 25991.0, 36808.0, 24834.0, 35170.0, 28258.0, 39553.0, 23441.0, 37938.0, 25875.0, 39231.0, 25431.0, 35524.0, 23498.0, 42522.0, 23904.0, 34251.0, 23039.0, 37631.0, 24632.0, 38824.0, 27329.0, 41010.0, 22693.0, 37830.0], "novel": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "limit": 64764.64}, "smartlight-11": {"bytes": [1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1122.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 918.0, 1122.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 918.0, 1122.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0, 1020.0], "novel": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "limit": 10000.0}, "thermostat-08": {"bytes": [0.0, 693.0, 0.0, 0.0, 623.0, 0.0, 0.0, 596.0, 0.0, 0.0, 694.0, 0.0, 0.0, 658.0, 0.0, 0.0, 694.0, 0.0, 0.0, 596.0, 0.0, 0.0, 729.0, 0.0, 0.0, 709.0, 0.0, 0.0, 636.0, 0.0, 0.0, 706.0, 0.0, 0.0, 737.0, 0.0, 0.0, 696.0, 0.0, 0.0, 690.0, 0.0, 0.0, 659.0, 0.0, 0.0, 738.0, 0.0, 0.0, 658.0, 0.0, 0.0, 621.0, 0.0, 0.0, 671.0, 0.0, 0.0, 720.0, 0.0, 0.0, 691.0, 0.0, 0.0, 596.0, 0.0, 0.0, 619.0, 0.0, 0.0, 749.0, 0.0], "novel": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "limit": 10000.0}}}</script></section>
+<section class="page" data-page="findings"><div class="page-head"><h1>Findings</h1><p>Everything the detectors found, merged into readable findings.</p></div>
+<div class="panel"><div class="tbl" id="findings-tbl"><div class="toolbar"><input type="search" data-search placeholder="Search findings…" aria-label="Search findings…"><select data-field="sev" aria-label="All severities"><option value="">All severities</option><option value="critical">critical</option><option value="high">high</option><option value="medium">medium</option><option value="low">low</option></select><select data-field="device" aria-label="All devices"><option value="">All devices</option><option value="thermostat-07">thermostat-07</option></select><select data-field="kind" aria-label="All kinds"><option value="">All kinds</option><option value="Beaconing">Beaconing</option><option value="Unauthorized Attempts">Unauthorized Attempts</option></select><select data-field="tactic" aria-label="All ATT&amp;CK tactics"><option value="">All ATT&amp;CK tactics</option><option value="Discovery">Discovery</option><option value="Command and Control">Command and Control</option></select><span class="count-label"></span></div><div class="tbl-scroll"><table class="rt"><thead><tr><th class="chev" aria-label="Expand"></th><th data-sort="num">Severity</th><th data-sort="num">First seen (UTC)</th><th data-sort="text">Device</th><th data-sort="text">Kind</th><th data-sort="text">Destination</th><th data-sort="text">ATT&amp;CK</th><th>What happened</th></tr></thead><tbody class="rec q-row" data-sev="critical" data-device="thermostat-07" data-kind="Beaconing" data-tactic="Command and Control" data-search="thermostat-07 10.20.0.14 beaconing 203.0.113.50:4444/tcp thermostat-07 (10.20.0.14) is beaconing to new external server 203.0.113.50:4444/tcp: 49 connections, about every 297 s (timing variation 3%) critical t1071 application layer protocol"><tr class="main" tabindex="0" aria-expanded="false"><td class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></td><td data-label="Severity" data-v="4"><span class="pill critical">critical</span></td><td data-label="First seen (UTC)" data-v="1791252000.0" class="mono">2026-10-06 02:00</td><td data-label="Device" data-v="thermostat-07"><div class="dev"><b>thermostat-07</b><span class="mono">10.20.0.14</span></div></td><td data-label="Kind" data-v="Beaconing">Beaconing</td><td data-label="Destination" data-v="203.0.113.50:4444/tcp"><code>203.0.113.50:4444/tcp</code></td><td data-label="ATT&amp;CK" data-v="T1071"><span class="tech" title="Command and Control: Application Layer Protocol">T1071</span></td><td data-label="What happened"><div class="clip">thermostat-07 (10.20.0.14) is beaconing to NEW external server 203.0.113.50:4444/tcp: 49 connections, about every 297 s (timing variation 3%)</div></td></tr><tr class="detail"><td colspan="8"><div class="detail"><div class="detail-grid"><div><h4>What happened</h4><p>thermostat-07 (10.20.0.14) is beaconing to NEW external server 203.0.113.50:4444/tcp: 49 connections, about every 297 s (timing variation 3%)</p></div><div><h4>MITRE ATT&amp;CK</h4><ul><li><b>T1071 Application Layer Protocol</b> <span class="dim">(Command and Control)</span><br><span class="dim">regular call-backs to a server the device never used before</span></li></ul></div><div><h4>Details</h4><dl class="kv"><dt>Finding ID</dt><dd><code>e3ab291d</code></dd><dt>Device type</dt><dd>thermostat</dd><dt>Peer scope</dt><dd>external</dd><dt>First seen (UTC)</dt><dd>2026-10-06 02:00</dd><dt>Last seen (UTC)</dt><dd>2026-10-06 05:59</dd><dt>Detected at (UTC)</dt><dd>2026-10-06 02:25</dd><dt>Connections</dt><dd>49</dd></dl></div><div><h4>Detection signals</h4><dl class="kv"><dt>Beaconing</dt><dd>1.00</dd><dt>New Destination</dt><dd>1.00</dd></dl></div><div><h4>Evidence</h4><dl class="kv"><dt>interval_median_s</dt><dd>296.8</dd><dt>interval_cv</dt><dd>0.031</dd><dt>avg_bytes</dt><dd>417</dd><dt>confidence</dt><dd>1.0</dd><dt>peers</dt><dd>[&#x27;203.0.113.50&#x27;]</dd></dl></div></div></div></td></tr></tbody><tbody class="rec q-row" data-sev="high" data-device="thermostat-07" data-kind="Unauthorized Attempts" data-tactic="Discovery" data-search="thermostat-07 10.20.0.14 unauthorized attempts 10.20.0.5, 10.20.0.9 thermostat-07 (10.20.0.14) made 4 unanswered connection attempts to internal hosts 10.20.0.5 (22), 10.20.0.9 (22/445/3389) - looks like a lateral-movement scan high t1046 network service discovery"><tr class="main" tabindex="0" aria-expanded="false"><td class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></td><td data-label="Severity" data-v="3"><span class="pill high">high</span></td><td data-label="First seen (UTC)" data-v="1791253800.0" class="mono">2026-10-06 02:30</td><td data-label="Device" data-v="thermostat-07"><div class="dev"><b>thermostat-07</b><span class="mono">10.20.0.14</span></div></td><td data-label="Kind" data-v="Unauthorized Attempts">Unauthorized Attempts</td><td data-label="Destination" data-v="10.20.0.5, 10.20.0.9"><code>10.20.0.5, 10.20.0.9</code></td><td data-label="ATT&amp;CK" data-v="T1046"><span class="tech" title="Discovery: Network Service Discovery">T1046</span></td><td data-label="What happened"><div class="clip">thermostat-07 (10.20.0.14) made 4 unanswered connection attempts to internal hosts 10.20.0.5 (22), 10.20.0.9 (22/445/3389) - looks like a lateral-movement scan</div></td></tr><tr class="detail"><td colspan="8"><div class="detail"><div class="detail-grid"><div><h4>What happened</h4><p>thermostat-07 (10.20.0.14) made 4 unanswered connection attempts to internal hosts 10.20.0.5 (22), 10.20.0.9 (22/445/3389) - looks like a lateral-movement scan</p></div><div><h4>MITRE ATT&amp;CK</h4><ul><li><b>T1046 Network Service Discovery</b> <span class="dim">(Discovery)</span><br><span class="dim">unanswered probes at several internal services</span></li></ul></div><div><h4>Details</h4><dl class="kv"><dt>Finding ID</dt><dd><code>338baa83</code></dd><dt>Device type</dt><dd>thermostat</dd><dt>Peer scope</dt><dd>internal</dd><dt>First seen (UTC)</dt><dd>2026-10-06 02:30</dd><dt>Last seen (UTC)</dt><dd>2026-10-06 02:30</dd><dt>Detected at (UTC)</dt><dd>2026-10-06 02:30</dd><dt>Connections</dt><dd>4</dd></dl></div><div><h4>Detection signals</h4><dl class="kv"><dt>Unauthorized</dt><dd>1.00</dd><dt>New Destination</dt><dd>0.60</dd></dl></div><div><h4>Evidence</h4><dl class="kv"><dt>peers</dt><dd>[&#x27;10.20.0.5&#x27;, &#x27;10.20.0.9&#x27;]</dd><dt>targets</dt><dd>[&#x27;10.20.0.5:22&#x27;, &#x27;10.20.0.9:22&#x27;, &#x27;10.20.0.9:445&#x27;, &#x27;10.20.0.9:3389&#x27;]</dd></dl></div></div></div></td></tr></tbody></table></div><p class="empty empty-filter" style="display:none">No rows match the current search or filters.</p></div></div></section>
+<section class="page" data-page="alerts"><div class="page-head"><h1>Alerts</h1><p>Each alert names the device and the destination IP.</p></div>
+<div class="panel"><div class="tbl"><div class="toolbar"><input type="search" data-search placeholder="Search alerts…" aria-label="Search alerts…"><select data-field="sev" aria-label="All severities"><option value="">All severities</option><option value="critical">critical</option><option value="high">high</option><option value="medium">medium</option><option value="low">low</option></select><select data-field="device" aria-label="All devices"><option value="">All devices</option><option value="thermostat-07">thermostat-07</option></select><span class="count-label"></span></div><div class="tbl-scroll"><table class="rt"><thead><tr><th class="chev" aria-label="Expand"></th><th data-sort="num">Severity</th><th data-sort="num">Time (UTC)</th><th data-sort="text">Device</th><th data-sort="text">Kind</th><th data-sort="text">Destination</th><th>Sent via</th></tr></thead><tbody class="rec" data-sev="critical" data-device="thermostat-07" data-search="thermostat-07 10.20.0.14 beaconing 203.0.113.50:4444/tcp [critical] beaconing: thermostat-07 (10.20.0.14) [critical] beaconing: thermostat-07 (10.20.0.14)
+what:        thermostat-07 (10.20.0.14) is beaconing to new external server 203.0.113.50:4444/tcp: 49 connections, about every 297 s (timing variation 3%)
+destination: 203.0.113.50:4444/tcp (external)
+when:        2026-10-06 02:00 utc, 49 events (detected 2026-10-06 02:25 utc)
+att&amp;ck:      t1071 application layer protocol (command and control)
+action:      isolate thermostat-07: python -m iotmon isolate thermostat-07 critical console file"><tr class="main" tabindex="0" aria-expanded="false"><td class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></td><td data-label="Severity" data-v="4"><span class="pill critical">critical</span></td><td data-label="Time (UTC)" data-v="1791252000.0" class="mono">2026-10-06 02:00</td><td data-label="Device" data-v="thermostat-07"><div class="dev"><b>thermostat-07</b><span class="mono">10.20.0.14</span></div></td><td data-label="Kind" data-v="Beaconing">Beaconing</td><td data-label="Destination" data-v="203.0.113.50:4444/tcp"><code>203.0.113.50:4444/tcp</code></td><td data-label="Sent via"><span class="tag">console</span><span class="tag">file</span></td></tr><tr class="detail"><td colspan="7"><div class="detail"><div class="detail-grid"><div><h4>[CRITICAL] Beaconing: thermostat-07 (10.20.0.14)</h4><p>[CRITICAL] Beaconing: thermostat-07 (10.20.0.14)
+What:        thermostat-07 (10.20.0.14) is beaconing to NEW external server 203.0.113.50:4444/tcp: 49 connections, about every 297 s (timing variation 3%)
+Destination: 203.0.113.50:4444/tcp (external)
+When:        2026-10-06 02:00 UTC, 49 events (detected 2026-10-06 02:25 UTC)
+ATT&amp;CK:      T1071 Application Layer Protocol (Command and Control)
+Action:      isolate thermostat-07: python -m iotmon isolate thermostat-07</p></div><div><h4>Details</h4><dl class="kv"><dt>Alert ID</dt><dd><code>A-e3ab291d</code></dd><dt>Finding ID</dt><dd><code>e3ab291d</code></dd><dt>Kind</dt><dd>Beaconing</dd><dt>Sent via</dt><dd><span class="tag">console</span><span class="tag">file</span></dd></dl></div><div><h4>MITRE ATT&amp;CK</h4><ul><li><b>T1071 Application Layer Protocol</b> <span class="dim">(Command and Control)</span><br><span class="dim">regular call-backs to a server the device never used before</span></li></ul></div></div></div></td></tr></tbody><tbody class="rec" data-sev="high" data-device="thermostat-07" data-search="thermostat-07 10.20.0.14 unauthorized attempts 10.20.0.5, 10.20.0.9 [high] unauthorized attempts: thermostat-07 (10.20.0.14) [high] unauthorized attempts: thermostat-07 (10.20.0.14)
+what:        thermostat-07 (10.20.0.14) made 4 unanswered connection attempts to internal hosts 10.20.0.5 (22), 10.20.0.9 (22/445/3389) - looks like a lateral-movement scan
+destination: 10.20.0.5, 10.20.0.9 (internal)
+when:        2026-10-06 02:30 utc, 4 events
+att&amp;ck:      t1046 network service discovery (discovery)
+action:      isolate thermostat-07: python -m iotmon isolate thermostat-07 high console file"><tr class="main" tabindex="0" aria-expanded="false"><td class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></td><td data-label="Severity" data-v="3"><span class="pill high">high</span></td><td data-label="Time (UTC)" data-v="1791253800.0" class="mono">2026-10-06 02:30</td><td data-label="Device" data-v="thermostat-07"><div class="dev"><b>thermostat-07</b><span class="mono">10.20.0.14</span></div></td><td data-label="Kind" data-v="Unauthorized Attempts">Unauthorized Attempts</td><td data-label="Destination" data-v="10.20.0.5, 10.20.0.9"><code>10.20.0.5, 10.20.0.9</code></td><td data-label="Sent via"><span class="tag">console</span><span class="tag">file</span></td></tr><tr class="detail"><td colspan="7"><div class="detail"><div class="detail-grid"><div><h4>[HIGH] Unauthorized Attempts: thermostat-07 (10.20.0.14)</h4><p>[HIGH] Unauthorized Attempts: thermostat-07 (10.20.0.14)
+What:        thermostat-07 (10.20.0.14) made 4 unanswered connection attempts to internal hosts 10.20.0.5 (22), 10.20.0.9 (22/445/3389) - looks like a lateral-movement scan
+Destination: 10.20.0.5, 10.20.0.9 (internal)
+When:        2026-10-06 02:30 UTC, 4 events
+ATT&amp;CK:      T1046 Network Service Discovery (Discovery)
+Action:      isolate thermostat-07: python -m iotmon isolate thermostat-07</p></div><div><h4>Details</h4><dl class="kv"><dt>Alert ID</dt><dd><code>A-338baa83</code></dd><dt>Finding ID</dt><dd><code>338baa83</code></dd><dt>Kind</dt><dd>Unauthorized Attempts</dd><dt>Sent via</dt><dd><span class="tag">console</span><span class="tag">file</span></dd></dl></div><div><h4>MITRE ATT&amp;CK</h4><ul><li><b>T1046 Network Service Discovery</b> <span class="dim">(Discovery)</span><br><span class="dim">unanswered probes at several internal services</span></li></ul></div></div></div></td></tr></tbody></table></div><p class="empty empty-filter" style="display:none">No rows match the current search or filters.</p></div></div></section>
+<section class="page" data-page="quarantine"><div class="page-head"><h1>Quarantined Devices</h1><p>Isolation never changes the network by itself: the scripts below are run by a person.</p></div><div class="qcard"><div class="qcard-head"><h3>thermostat-07</h3><span class="pill q">quarantined</span>
+  <span class="pill critical">critical</span><span class="dim mono">10.20.0.14</span></div>
+  <div class="qcard-body"><div class="detail"><h4>Status</h4><dl class="kv"><dt>State</dt><dd>Quarantined</dd><dt>Reason</dt><dd>C2 beaconing and internal scan</dd><dt>Quarantined at</dt><dd>2026-11-04 02:18 UTC</dd><dt>Method</dt><dd>iptables</dd><dt>MAC</dt><dd><code>24:6f:28:aa:00:14</code></dd></dl></div>
+  <div class="detail"><h4>Quarantine script (review, then run on the gateway)</h4><div class="script"><code>data\quarantine\quarantine_thermostat-07.sh</code><button class="btn sm copy" data-copy="data\quarantine\quarantine_thermostat-07.sh">Copy</button></div><h4>Release script (removes the block)</h4><div class="script"><code>data\quarantine\release_thermostat-07.sh</code><button class="btn sm copy" data-copy="data\quarantine\release_thermostat-07.sh">Copy</button></div>
+  <h4>Remediation</h4><ol class="steps"><li>Review the quarantine script, then run it on the gateway or firewall.</li><li>Investigate and clean or reflash the device; rotate its credentials.</li>
+  <li>Run the release script, or <code>python -m iotmon release thermostat-07</code>, once the device is clean.</li></ol></div></div></div></section>
+</main></div></div>
+<script>/* IoT Security Monitor dashboard behaviour. No libraries. Inlined into data/dashboard.html by dashboard.py.
+   Tables, filters and rows are rendered by Python; this file adds navigation, filtering, sorting,
+   expandable rows, and draws the two charts from the JSON embedded in the page. */
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ---------- navigation (hash based, works from file://) ---------- */
+  var pages = $$(".page"), links = $$(".nav a");
+  var titles = {};
+  links.forEach(function (a) { titles[a.dataset.page] = a.dataset.title; });
+  function show(name) {
+    if (!titles[name]) name = "overview";
+    pages.forEach(function (p) { p.classList.toggle("active", p.dataset.page === name); });
+    links.forEach(function (a) { a.classList.toggle("active", a.dataset.page === name); });
+    var t = $("#page-title"); if (t) t.firstChild.nodeValue = titles[name];
+    document.body.classList.remove("nav-open");
+    window.scrollTo(0, 0);
+    if (name === "threats") drawCharts();
+  }
+  function route() { show((location.hash || "#overview").slice(1)); }
+  window.addEventListener("hashchange", route);
+  var mb = $(".menu-btn"); if (mb) mb.addEventListener("click", function () { document.body.classList.toggle("nav-open"); });
+  var sc = $(".scrim"); if (sc) sc.addEventListener("click", function () { document.body.classList.remove("nav-open"); });
+  var rf = $("#refresh"); if (rf) rf.addEventListener("click", function () { location.reload(); });
+
+  /* ---------- tables: filter, sort, expand ---------- */
+  $$(".tbl").forEach(function (box) {
+    var table = $("table.rt", box); if (!table) return;      // empty table: nothing to wire up
+    var bodies = $$("tbody", table);
+    var search = $("input[data-search]", box), selects = $$("select[data-field]", box), counter = $(".count-label", box);
+    var empty = $(".empty-filter", box);
+
+    function apply() {
+      var q = search ? search.value.trim().toLowerCase() : "", shown = 0;
+      bodies.forEach(function (tb) {
+        var ok = !q || (tb.dataset.search || "").indexOf(q) !== -1;
+        selects.forEach(function (s) { if (ok && s.value && (tb.dataset[s.dataset.field] || "") !== s.value) ok = false; });
+        tb.classList.toggle("hide", !ok); if (ok) shown++;
+      });
+      if (counter) counter.textContent = shown + " of " + bodies.length;
+      if (empty) empty.style.display = shown ? "none" : "block";
+    }
+    if (search) search.addEventListener("input", apply);
+    selects.forEach(function (s) { s.addEventListener("change", apply); });
+    box._apply = apply; box._selects = selects;
+
+    $$("th[data-sort]", table).forEach(function (th, _i, ths) {
+      th.addEventListener("click", function () {
+        var col = th.cellIndex, num = th.dataset.sort === "num";
+        var dir = th.classList.contains("asc") ? "desc" : "asc";
+        ths.forEach(function (o) { o.classList.remove("asc", "desc"); });
+        th.classList.add(dir);
+        var key = function (tb) {
+          var td = tb.rows[0].cells[col], v = td.dataset.v !== undefined ? td.dataset.v : td.textContent.trim();
+          return num ? parseFloat(v) || 0 : v.toLowerCase();
+        };
+        bodies.sort(function (a, b) {
+          var x = key(a), y = key(b), r = x < y ? -1 : x > y ? 1 : 0;
+          return dir === "asc" ? r : -r;
+        });
+        bodies.forEach(function (tb) { table.appendChild(tb); });
+      });
+    });
+
+    table.addEventListener("click", function (e) {
+      if (e.target.closest("a,button.linkbtn,.copy")) return;
+      var row = e.target.closest("tr.main"); if (!row) return;
+      var tb = row.parentNode; tb.classList.toggle("open");
+      row.setAttribute("aria-expanded", tb.classList.contains("open"));
+    });
+    table.addEventListener("keydown", function (e) {
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr.main")) { e.preventDefault(); e.target.click(); }
+    });
+    apply();
+  });
+
+  /* "view findings for this device" links inside expanded rows */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-goto-findings]"); if (!b) return;
+    var box = $("#findings-tbl"), sel = box && $("select[data-field=device]", box);
+    if (sel) { sel.value = b.dataset.gotoFindings; box._apply(); }
+    location.hash = "#findings";
+  });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest(".copy"); if (!b) return;
+    var text = b.dataset.copy, done = function () { var o = b.textContent; b.textContent = "Copied"; setTimeout(function () { b.textContent = o; }, 1200); };
+    try { navigator.clipboard.writeText(text).then(done, function () {}); } catch (err) {
+      var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); done(); } catch (e2) {} document.body.removeChild(t);
+    }
+  });
+
+  /* ---------- charts (actual per-window series from the Python detector) ---------- */
+  var dataEl = $("#series-data"), DATA = null;
+  try { DATA = dataEl ? JSON.parse(dataEl.textContent) : null; } catch (err) { DATA = null; }
+  var fmtBytes = function (n) {
+    var u = ["B", "KB", "MB", "GB"], i = 0; while (n >= 1000 && i < 3) { n /= 1000; i++; }
+    return (i ? n.toFixed(1) : Math.round(n)) + " " + u[i];
+  };
+  var fmtInt = function (n) { return String(Math.round(n)); };
+  function hhmm(ts) { var d = new Date(ts * 1000); return String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0"); }
+  function niceMax(v) {
+    if (v <= 0) return 1;
+    var p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p;
+    var nm = m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10; return nm * p;
+  }
+  var SVGNS = ($(".nav svg") || document.createElementNS("", "svg")).namespaceURI;
+  function svgEl(tag, attrs, text) {
+    var e = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text; return e;
+  }
+  function chart(host, o) {
+    host.innerHTML = "";
+    var W = Math.max(host.clientWidth, 280), H = 230, m = { l: 54, r: 12, t: 10, b: 28 };
+    var iw = W - m.l - m.r, ih = H - m.t - m.b, n = o.values.length;
+    var mx = Math.max.apply(null, o.values.concat([o.limit || 0, 1])) * 1.08;
+    var top = o.integer ? Math.max(4, Math.ceil(mx / 4) * 4) : niceMax(mx);
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", "aria-label": o.label });
+    var y = function (v) { return m.t + ih - ih * v / top; };
+    for (var g = 0; g <= 4; g++) {
+      var gv = top * g / 4, gy = y(gv);
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: gy, y2: gy, "class": g ? "grid" : "xline" }));
+      svg.appendChild(svgEl("text", { x: m.l - 8, y: gy + 4, "text-anchor": "end", "class": "axis" }, o.fmt(gv)));
+    }
+    var bw = iw / n, step = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(iw / 70))));
+    for (var i = 0; i < n; i++) {
+      var v = o.values[i], bh = ih * v / top, hot = o.hot(v);
+      if (v > 0) svg.appendChild(svgEl("rect", { x: m.l + i * bw + .5, y: y(v), width: Math.max(bw - 1, 1), height: bh, rx: 1, fill: hot ? o.hotColor : o.color, opacity: hot ? 1 : .85 }));
+      if (i % step === 0) {
+        svg.appendChild(svgEl("line", { x1: m.l + i * bw, x2: m.l + i * bw, y1: m.t + ih, y2: m.t + ih + 4, "class": "xline" }));
+        svg.appendChild(svgEl("text", { x: m.l + i * bw, y: H - 8, "text-anchor": "middle", "class": "axis" }, hhmm(DATA.t0 + i * DATA.window)));
+      }
+    }
+    if (o.limit) {
+      var ly = y(o.limit);
+      svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: ly, y2: ly, stroke: "#e3b341", "stroke-width": 1.5, "stroke-dasharray": "6 4" }));
+    }
+    var cur = svgEl("rect", { y: m.t, height: ih, width: Math.max(bw, 2), fill: "#fff", opacity: 0, "pointer-events": "none" });
+    svg.appendChild(cur);
+    var tip = document.createElement("div"); tip.className = "tip";
+    host.appendChild(svg); host.appendChild(tip);
+    svg.addEventListener("mousemove", function (e) {
+      var r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * (W / r.width) - m.l, i = Math.floor(x / bw);
+      if (i < 0 || i >= n) { cur.setAttribute("opacity", 0); tip.style.display = "none"; return; }
+      var t = DATA.t0 + i * DATA.window;
+      cur.setAttribute("x", m.l + i * bw); cur.setAttribute("opacity", .08);
+      var status = o.limit ? (o.values[i] > o.limit ? '<span style="color:#f2545b">above alert limit</span>' : "<span>within limit</span>") : "";
+      tip.innerHTML = "<b>" + hhmm(t) + " – " + hhmm(t + DATA.window) + " UTC</b><span>" + o.name + ": " + o.fmt(o.values[i]) + "</span>" +
+        (o.limit ? "<br><span>Alert limit: " + o.fmt(o.limit) + "</span><br>" + status : "");
+      tip.style.display = "block";
+      var px = (e.clientX - host.getBoundingClientRect().left), left = px + 14;
+      if (left + tip.offsetWidth > host.clientWidth) left = px - tip.offsetWidth - 14;
+      tip.style.left = Math.max(0, left) + "px"; tip.style.top = "6px";
+    });
+    svg.addEventListener("mouseleave", function () { cur.setAttribute("opacity", 0); tip.style.display = "none"; });
+  }
+  function drawCharts() {
+    var sel = $("#chart-device"); if (!DATA || !sel || !sel.value) return;
+    var d = DATA.devices[sel.value]; if (!d) return;
+    var h1 = $("#chart-novel"), h2 = $("#chart-bytes");
+    chart(h1, { values: d.novel, name: "Connections outside baseline", label: "Connections outside baseline per 5 minutes",
+      fmt: fmtInt, integer: true, color: "#4c8dff", hotColor: "#f0883e", hot: function (v) { return v > 0; }, limit: null });
+    chart(h2, { values: d.bytes, name: "Bytes sent", label: "Bytes sent per 5 minutes", fmt: fmtBytes,
+      color: "#4c8dff", hotColor: "#f2545b", hot: function (v) { return d.limit !== null && v > d.limit; }, limit: d.limit });
+    var lim = $("#limit-legend"); if (lim) lim.style.display = d.limit ? "" : "none";
+    var nl = $("#no-limit-note"); if (nl) nl.style.display = d.limit ? "none" : "";
+    var tot = $("#chart-device-meta");
+    if (tot) { var nz = d.novel.filter(function (v) { return v > 0; }).length; tot.textContent = nz + " of " + d.novel.length + " windows contain connections outside the baseline"; }
+  }
+  var cs = $("#chart-device"); if (cs) cs.addEventListener("change", function () { drawCharts(); var s = $$(".sigpanel"); s.forEach(function (p) { p.style.display = p.dataset.device === cs.value ? "" : "none"; }); });
+  var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { if ($(".page.active").dataset.page === "threats") drawCharts(); }, 120); });
+  if (cs) { $$(".sigpanel").forEach(function (p) { p.style.display = p.dataset.device === cs.value ? "" : "none"; }); }
+
+  route();
+})();
+</script></body></html>

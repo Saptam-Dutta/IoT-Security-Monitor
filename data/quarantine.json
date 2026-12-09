@@ -1,0 +1,11 @@
+{
+  "thermostat-07": {
+    "ip": "10.20.0.14",
+    "mac": "24:6f:28:aa:00:14",
+    "method": "iptables",
+    "reason": "C2 beaconing and internal scan",
+    "at": 1793758710.0228703,
+    "quarantine_script": "data\\quarantine\\quarantine_thermostat-07.sh",
+    "release_script": "data\\quarantine\\release_thermostat-07.sh"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "config": {
+    "train_hours": 24,
+    "test_hours": 6,
+    "clean_runs": 3,
+    "min_severity": "medium"
+  },
+  "scenarios": [
+    {
+      "scenario": "beacon",
+      "device": "thermostat-07",
+      "detected": true,
+      "time_to_detect_s": 1499,
+      "found_by": [
+        "BEACONING",
+        "UNAUTHORIZED_ATTEMPTS"
+      ],
+      "false_positives": []
+    },
+    {
+      "scenario": "beacon_slow",
+      "device": "smartlight-11",
+      "detected": true,
+      "time_to_detect_s": 2972,
+      "found_by": [
+        "BEACONING"
+      ],
+      "false_positives": []
+    },
+    {
+      "scenario": "exfil",
+      "device": "ipcam-03",
+      "detected": true,
+      "time_to_detect_s": 0,
+      "found_by": [
+        "VOLUME_ANOMALY"
+      ],
+      "false_positives": []
+    },
+    {
+      "scenario": "rogue",
+      "device": "unknown-10.20.0.99",
+      "detected": true,
+      "time_to_detect_s": 60,
+      "found_by": [
+        "UNMANAGED_DEVICE"
+      ],
+      "false_positives": []
+    },
+    {
+      "scenario": "inbound",
+      "device": "thermostat-08",
+      "detected": true,
+      "time_to_detect_s": 0,
+      "found_by": [
+        "UNEXPECTED_INBOUND"
+      ],
+      "false_positives": []
+    }
+  ],
+  "clean": [
+    {
+      "run": 0,
+      "false_positives": []
+    },
+    {
+      "run": 1,
+      "false_positives": []
+    },
+    {
+      "run": 2,
+      "false_positives": []
+    }
+  ],
+  "summary": {
+    "attacks": 5,
+    "detected": 5,
+    "recall": 1.0,
+    "precision": 1.0,
+    "false_positives": 0,
+    "clean_hours": 18,
+    "false_alarms_per_day": 0.0,
+    "median_time_to_detect_s": 60
+  }
+}

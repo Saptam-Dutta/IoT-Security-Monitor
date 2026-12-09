@@ -1,0 +1,29 @@
+{
+  "ipcam-04": {
+    "ip": "10.20.0.32",
+    "mac": "dc:a6:32:bb:00:32",
+    "method": "iptables",
+    "reason": "risk score 100 (critical)",
+    "at": 1796269108.4473085,
+    "quarantine_script": "data\\fleet\\quarantine\\quarantine_ipcam-04.sh",
+    "release_script": "data\\fleet\\quarantine\\release_ipcam-04.sh"
+  },
+  "smartplug-21": {
+    "ip": "10.20.0.21",
+    "mac": "7c:df:a1:ff:00:21",
+    "method": "iptables",
+    "reason": "risk score 100 (critical)",
+    "at": 1796269108.4696624,
+    "quarantine_script": "data\\fleet\\quarantine\\quarantine_smartplug-21.sh",
+    "release_script": "data\\fleet\\quarantine\\release_smartplug-21.sh"
+  },
+  "thermostat-07": {
+    "ip": "10.20.0.14",
+    "mac": "24:6f:28:aa:00:14",
+    "method": "iptables",
+    "reason": "risk score 100 (critical)",
+    "at": 1796269108.484761,
+    "quarantine_script": "data\\fleet\\quarantine\\quarantine_thermostat-07.sh",
+    "release_script": "data\\fleet\\quarantine\\release_thermostat-07.sh"
+  }
+}

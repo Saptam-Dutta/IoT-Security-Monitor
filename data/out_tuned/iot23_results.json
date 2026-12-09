@@ -1,0 +1,429 @@
+{
+  "results": [
+    {
+      "capture": "CTU-Honeypot-Capture-4-1",
+      "device": "philips-hue-bridge",
+      "device_ip": "192.168.1.132",
+      "device_type": "smart_hub",
+      "truth": "benign",
+      "profile": "tuned",
+      "evaluable": true,
+      "low_confidence": false,
+      "baseline": "learned from 236 benign flows",
+      "flows_read": 452,
+      "train_flows": 236,
+      "test_flows": 216,
+      "test_malicious_flows": 0,
+      "detail_labels": {},
+      "test_hours": 10.93,
+      "findings": 3,
+      "alertable_findings": 3,
+      "device_flagged": true,
+      "max_risk": 35,
+      "risk_band": "low",
+      "vulnerabilities": [
+        {
+          "rule_id": "VR-08",
+          "title": "UPnP / SSDP discovery active",
+          "category": "Weak configuration",
+          "severity": "low",
+          "device": "philips-hue-bridge",
+          "device_ip": "192.168.1.132",
+          "evidence": {
+            "matching_flows": 13,
+            "distinct_peers": 1,
+            "ports": [
+              1900
+            ],
+            "example_peers": [
+              "239.255.255.250"
+            ],
+            "first_seen": 1540469197.400159,
+            "last_seen": 1540477674.054085
+          },
+          "recommendation": "Disable UPnP on the router and device unless it is needed.",
+          "attack": [
+            "T1046"
+          ],
+          "nist": [
+            "PR.PS-01",
+            "PR.IR-01"
+          ],
+          "iso": [
+            "8.9",
+            "8.20"
+          ]
+        },
+        {
+          "rule_id": "VR-13",
+          "title": "Device sends data in clear text over HTTP to the internet",
+          "category": "Cleartext protocol",
+          "severity": "low",
+          "device": "philips-hue-bridge",
+          "device_ip": "192.168.1.132",
+          "evidence": {
+            "matching_flows": 54,
+            "distinct_peers": 5,
+            "ports": [
+              80
+            ],
+            "example_peers": [
+              "130.211.67.12",
+              "52.209.221.67",
+              "52.212.88.21",
+              "52.215.95.120",
+              "52.51.133.171"
+            ],
+            "first_seen": 1540472524.852647,
+            "last_seen": 1540545547.513193
+          },
+          "recommendation": "Move the device to HTTPS, or update its firmware if it supports it.",
+          "attack": [
+            "T1041"
+          ],
+          "nist": [
+            "PR.DS-02"
+          ],
+          "iso": [
+            "8.24"
+          ]
+        }
+      ],
+      "start": "2018-10-25 12:06",
+      "end": "2018-10-26 09:58",
+      "tp": 0,
+      "fp": 4,
+      "fn": 0,
+      "tn": 212,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null,
+      "time_to_detect_s": null,
+      "false_alarms_per_day": 6.6,
+      "dashboard": "data\\out_tuned\\dashboards\\CTU-Honeypot-Capture-4-1.html"
+    },
+    {
+      "capture": "CTU-Honeypot-Capture-5-1",
+      "device": "amazon-echo",
+      "device_ip": "192.168.2.3",
+      "device_type": "smart_speaker",
+      "truth": "benign",
+      "profile": "tuned",
+      "evaluable": true,
+      "low_confidence": false,
+      "baseline": "learned from 603 benign flows",
+      "flows_read": 1263,
+      "train_flows": 715,
+      "test_flows": 548,
+      "test_malicious_flows": 0,
+      "detail_labels": {},
+      "test_hours": 2.74,
+      "findings": 1,
+      "alertable_findings": 1,
+      "device_flagged": true,
+      "max_risk": 35,
+      "risk_band": "low",
+      "vulnerabilities": [
+        {
+          "rule_id": "VR-13",
+          "title": "Device sends data in clear text over HTTP to the internet",
+          "category": "Cleartext protocol",
+          "severity": "low",
+          "device": "amazon-echo",
+          "device_ip": "192.168.2.3",
+          "evidence": {
+            "matching_flows": 259,
+            "distinct_peers": 71,
+            "ports": [
+              80
+            ],
+            "example_peers": [
+              "104.199.64.136",
+              "13.32.118.117",
+              "13.32.118.248",
+              "13.32.118.30",
+              "13.32.118.7"
+            ],
+            "first_seen": 1537523549.357457,
+            "last_seen": 1537541326.339196
+          },
+          "recommendation": "Move the device to HTTPS, or update its firmware if it supports it.",
+          "attack": [
+            "T1041"
+          ],
+          "nist": [
+            "PR.DS-02"
+          ],
+          "iso": [
+            "8.24"
+          ]
+        }
+      ],
+      "start": "2018-09-21 09:40",
+      "end": "2018-09-21 15:09",
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "tn": 375,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null,
+      "time_to_detect_s": null,
+      "false_alarms_per_day": 8.7,
+      "dashboard": "data\\out_tuned\\dashboards\\CTU-Honeypot-Capture-5-1.html"
+    },
+    {
+      "capture": "CTU-Honeypot-Capture-7-1",
+      "device": "somfy-door-lock",
+      "device_ip": "192.168.4.2",
+      "device_type": "smart_lock",
+      "truth": "benign",
+      "profile": "tuned",
+      "evaluable": true,
+      "low_confidence": false,
+      "baseline": "cold start (9 benign training flows: too few to learn from)",
+      "flows_read": 30,
+      "train_flows": 22,
+      "test_flows": 8,
+      "test_malicious_flows": 0,
+      "detail_labels": {},
+      "test_hours": 0.69,
+      "findings": 0,
+      "alertable_findings": 0,
+      "device_flagged": false,
+      "max_risk": 0,
+      "risk_band": "low",
+      "vulnerabilities": [],
+      "start": "2019-07-03 13:16",
+      "end": "2019-07-03 14:39",
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "time_to_detect_s": null,
+      "false_alarms_per_day": 0.0,
+      "dashboard": "data\\out_tuned\\dashboards\\CTU-Honeypot-Capture-7-1.html"
+    },
+    {
+      "capture": "CTU-IoT-Malware-Capture-20-1",
+      "device": "iot23-m20-1-device",
+      "device_ip": "192.168.100.103",
+      "device_type": "iot_device",
+      "truth": "malicious",
+      "profile": "tuned",
+      "evaluable": false,
+      "low_confidence": false,
+      "baseline": "learned from 1,851 benign flows",
+      "flows_read": 3209,
+      "train_flows": 1851,
+      "test_flows": 1342,
+      "test_malicious_flows": 0,
+      "detail_labels": {},
+      "test_hours": 11.99,
+      "findings": 0,
+      "alertable_findings": 0,
+      "device_flagged": false,
+      "max_risk": 0,
+      "risk_band": "low",
+      "vulnerabilities": [],
+      "start": "2018-10-02 11:12",
+      "end": "2018-10-03 11:11",
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1342,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "time_to_detect_s": null,
+      "dashboard": "data\\out_tuned\\dashboards\\CTU-IoT-Malware-Capture-20-1.html"
+    },
+    {
+      "capture": "CTU-IoT-Malware-Capture-34-1",
+      "device": "iot23-m34-1-device",
+      "device_ip": "192.168.1.195",
+      "device_type": "iot_device",
+      "truth": "malicious",
+      "profile": "tuned",
+      "evaluable": true,
+      "low_confidence": false,
+      "baseline": "learned from 1,380 benign flows",
+      "flows_read": 23145,
+      "train_flows": 1380,
+      "test_flows": 18225,
+      "test_malicious_flows": 17682,
+      "detail_labels": {
+        "DDoS": 14394,
+        "C&C": 3287,
+        "PartOfAHorizontalPortScan": 1
+      },
+      "test_hours": 12.0,
+      "findings": 7,
+      "alertable_findings": 7,
+      "device_flagged": true,
+      "max_risk": 75,
+      "risk_band": "high",
+      "vulnerabilities": [
+        {
+          "rule_id": "VR-11",
+          "title": "Outbound IRC traffic (botnet command channel)",
+          "category": "Compromise indicator",
+          "severity": "high",
+          "device": "iot23-m34-1-device",
+          "device_ip": "192.168.1.195",
+          "evidence": {
+            "matching_flows": 6706,
+            "distinct_peers": 1,
+            "ports": [
+              6667
+            ],
+            "example_peers": [
+              "185.244.25.235"
+            ],
+            "first_seen": 1545404132.353979,
+            "last_seen": 1545490213.942227
+          },
+          "recommendation": "Block IRC ports at the gateway and investigate the device.",
+          "attack": [
+            "T1071"
+          ],
+          "nist": [
+            "DE.CM-01",
+            "DE.AE-02",
+            "RS.MI-01"
+          ],
+          "iso": [
+            "8.16",
+            "5.25"
+          ]
+        },
+        {
+          "rule_id": "VR-13",
+          "title": "Device sends data in clear text over HTTP to the internet",
+          "category": "Cleartext protocol",
+          "severity": "low",
+          "device": "iot23-m34-1-device",
+          "device_ip": "192.168.1.195",
+          "evidence": {
+            "matching_flows": 12,
+            "distinct_peers": 3,
+            "ports": [
+              80
+            ],
+            "example_peers": [
+              "123.59.209.185",
+              "185.244.25.235",
+              "71.61.66.148"
+            ],
+            "first_seen": 1545403816.962094,
+            "last_seen": 1545475828.645837
+          },
+          "recommendation": "Move the device to HTTPS, or update its firmware if it supports it.",
+          "attack": [
+            "T1041"
+          ],
+          "nist": [
+            "PR.DS-02"
+          ],
+          "iso": [
+            "8.24"
+          ]
+        }
+      ],
+      "start": "2018-12-21 14:50",
+      "end": "2018-12-22 14:50",
+      "tp": 17682,
+      "fp": 45,
+      "fn": 0,
+      "tn": 498,
+      "precision": 0.9974614994076832,
+      "recall": 1.0,
+      "f1": 0.9987291366601713,
+      "time_to_detect_s": 0.0,
+      "dashboard": "data\\out_tuned\\dashboards\\CTU-IoT-Malware-Capture-34-1.html"
+    },
+    {
+      "capture": "CTU-IoT-Malware-Capture-44-1",
+      "device": "iot23-m44-1-device",
+      "device_ip": "192.168.1.199",
+      "device_type": "iot_device",
+      "truth": "malicious",
+      "profile": "tuned",
+      "evaluable": true,
+      "low_confidence": true,
+      "baseline": "learned from 149 benign flows",
+      "flows_read": 237,
+      "train_flows": 149,
+      "test_flows": 63,
+      "test_malicious_flows": 1,
+      "detail_labels": {
+        "DDoS": 1
+      },
+      "test_hours": 0.95,
+      "findings": 1,
+      "alertable_findings": 1,
+      "device_flagged": true,
+      "max_risk": 68,
+      "risk_band": "medium",
+      "vulnerabilities": [
+        {
+          "rule_id": "VR-13",
+          "title": "Device sends data in clear text over HTTP to the internet",
+          "category": "Cleartext protocol",
+          "severity": "low",
+          "device": "iot23-m44-1-device",
+          "device_ip": "192.168.1.199",
+          "evidence": {
+            "matching_flows": 11,
+            "distinct_peers": 1,
+            "ports": [
+              80
+            ],
+            "example_peers": [
+              "46.101.251.172"
+            ],
+            "first_seen": 1547150789.067208,
+            "last_seen": 1547150966.859046
+          },
+          "recommendation": "Move the device to HTTPS, or update its firmware if it supports it.",
+          "attack": [
+            "T1041"
+          ],
+          "nist": [
+            "PR.DS-02"
+          ],
+          "iso": [
+            "8.24"
+          ]
+        }
+      ],
+      "start": "2019-01-10 20:06",
+      "end": "2019-01-10 22:01",
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 62,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "time_to_detect_s": 163.64553785324097,
+      "dashboard": "data\\out_tuned\\dashboards\\CTU-IoT-Malware-Capture-44-1.html"
+    }
+  ],
+  "overall": {
+    "captures": 6,
+    "not_evaluable": [
+      "CTU-IoT-Malware-Capture-20-1"
+    ],
+    "malicious_captures": 2,
+    "benign_captures": 3,
+    "malicious_detected": 2,
+    "benign_flagged": 2,
+    "flow_precision": 0.9971803981277844,
+    "flow_recall": 1.0,
+    "flow_f1": 0.998588208719223
+  }
+}

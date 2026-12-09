@@ -1,0 +1,225 @@
+# Rule-based vulnerability / exposure analysis (read by iotmon/vuln.py).
+#
+# Each rule looks at what a device DID on the network (its flows) and fires when the pattern matches.
+# Edit this file to add or tune rules; no Python changes needed.
+#
+# Honest limit: this is passive. From flow metadata we can see that a risky service ANSWERS or that a device
+# BEHAVES like an infected one. We cannot confirm a default password or an unpatched firmware version.
+# Findings are exposure indicators to verify, not proof of a vulnerability.
+#
+# Fields
+#   direction  in  = someone connected TO the device       out = the device connected to someone
+#   scope      internal | external | any   (the OTHER side of the connection)
+#   proto      tcp | udp | any
+#   ports      list of ports or ranges like "6660-6669"
+#   answered   true = only connections that got a reply   false = only unanswered   any
+#   min_flows / min_peers   how many matching connections / distinct other hosts are needed
+#   attack     MITRE ATT&CK technique ids        nist / iso   control ids (see iotmon/frameworks.py)
+rules:
+  - id: VR-01
+    title: "Telnet service answers on the device"
+    category: Exposed service
+    severity: high
+    direction: in
+    ports: [23, 2323]
+    proto: tcp
+    answered: true
+    min_flows: 1
+    description: >
+      Telnet sends logins and commands in clear text and is the entry point used by Mirai-style botnets,
+      which log in with factory-default passwords. A device that answers on Telnet is likely open to takeover.
+    recommendation: "Disable Telnet on the device or block ports 23/2323 at the gateway; change default credentials; use SSH if remote access is needed."
+    attack: [T1110, T1021]
+    nist: [PR.AA-01, PR.IR-01, ID.RA-01]
+    iso: ["8.5", "8.20", "8.8"]
+
+  - id: VR-02
+    title: "Telnet connection attempts against the device"
+    category: Hostile activity
+    severity: medium
+    direction: in
+    ports: [23, 2323]
+    proto: tcp
+    answered: any
+    min_flows: 3
+    description: "Several hosts or repeated attempts are trying to log in over Telnet, the pattern of password-guessing by botnets."
+    recommendation: "Block inbound Telnet from the internet at the gateway; check the device for signs of compromise."
+    attack: [T1110]
+    nist: [DE.CM-01, PR.IR-01]
+    iso: ["8.16", "8.20"]
+
+  - id: VR-03
+    title: "SSH reachable from the internet"
+    category: Exposed service
+    severity: medium
+    direction: in
+    scope: external
+    ports: [22]
+    proto: tcp
+    answered: true
+    min_flows: 1
+    description: "Remote login is open to outside hosts. Without strong keys or passwords this is a common way in."
+    recommendation: "Restrict SSH to the management VLAN or a VPN; use key-based login; disable password logins."
+    attack: [T1110, T1021]
+    nist: [PR.AA-01, PR.IR-01]
+    iso: ["8.5", "8.22"]
+
+  - id: VR-04
+    title: "Web management interface in clear text (HTTP)"
+    category: Cleartext protocol
+    severity: medium
+    direction: in
+    ports: [80, 8080, 8081, 8000]
+    proto: tcp
+    answered: true
+    min_flows: 1
+    description: "The device serves an admin or API page over HTTP. Passwords and tokens can be read by anyone on the path."
+    recommendation: "Enable HTTPS on the device, or reach it only through a VPN or reverse proxy that adds TLS."
+    attack: [T1190]
+    nist: [PR.DS-02, PR.AA-01]
+    iso: ["8.24", "8.21"]
+
+  - id: VR-05
+    title: "Unencrypted MQTT (port 1883)"
+    category: Cleartext protocol
+    severity: medium
+    direction: any
+    ports: [1883]
+    proto: tcp
+    answered: true
+    min_flows: 1
+    description: "MQTT on its default port carries messages and credentials without encryption."
+    recommendation: "Use MQTT over TLS (port 8883) with per-device credentials."
+    attack: [T1190]
+    nist: [PR.DS-02]
+    iso: ["8.24", "8.21"]
+
+  - id: VR-06
+    title: "FTP in use"
+    category: Cleartext protocol
+    severity: medium
+    direction: any
+    ports: [21]
+    proto: tcp
+    answered: true
+    min_flows: 1
+    description: "FTP sends passwords and files in clear text."
+    recommendation: "Replace FTP with SFTP or HTTPS upload."
+    attack: [T1041]
+    nist: [PR.DS-02]
+    iso: ["8.24"]
+
+  - id: VR-07
+    title: "Windows file sharing or remote desktop exposed (SMB / RDP)"
+    category: Exposed service
+    severity: high
+    direction: in
+    ports: [445, 139, 3389]
+    proto: tcp
+    answered: true
+    min_flows: 1
+    description: "SMB and RDP are heavily targeted by ransomware and worms; they do not belong on an IoT device."
+    recommendation: "Block these ports to and from the IoT VLAN."
+    attack: [T1021, T1190]
+    nist: [PR.IR-01, ID.RA-01]
+    iso: ["8.22", "8.8"]
+
+  - id: VR-08
+    title: "UPnP / SSDP discovery active"
+    category: Weak configuration
+    severity: low
+    direction: any
+    ports: [1900]
+    proto: udp
+    answered: any
+    min_flows: 1
+    description: "UPnP lets devices open ports on the router automatically and is a known way to expose a device to the internet."
+    recommendation: "Disable UPnP on the router and device unless it is needed."
+    attack: [T1046]
+    nist: [PR.PS-01, PR.IR-01]
+    iso: ["8.9", "8.20"]
+
+  - id: VR-09
+    title: "Device scans the internet for Telnet/SSH (worm behaviour)"
+    category: Compromise indicator
+    severity: critical
+    direction: out
+    scope: external
+    ports: [23, 2323, 22]
+    proto: tcp
+    answered: any
+    min_flows: 20
+    min_peers: 10
+    description: >
+      The device itself is opening Telnet/SSH connections to many different internet hosts. This is how
+      Mirai-family malware looks for new victims, so the device is very likely infected.
+    recommendation: "Isolate the device now (see the quarantine script), reflash it, and rotate its credentials before reconnecting."
+    attack: [T1046, T1110]
+    nist: [DE.CM-01, DE.AE-02, RS.MI-01]
+    iso: ["8.16", "5.25", "5.26"]
+
+  - id: VR-10
+    title: "Device scans many internet hosts on one port"
+    category: Compromise indicator
+    severity: high
+    direction: out
+    scope: external
+    proto: tcp
+    answered: false
+    min_flows: 30
+    min_peers: 20
+    min_unanswered_ratio: 0.7   # judged per port: at least 70% of its connections on that port got no reply
+    description: "Many unanswered connection attempts to different outside hosts on the same service is a horizontal port scan."
+    recommendation: "Treat the device as compromised: isolate it and inspect it."
+    attack: [T1046]
+    nist: [DE.CM-01, DE.AE-02, RS.MI-01]
+    iso: ["8.16", "5.26"]
+
+  - id: VR-11
+    title: "Outbound IRC traffic (botnet command channel)"
+    category: Compromise indicator
+    severity: high
+    direction: out
+    scope: external
+    ports: ["6660-6669", 7000]
+    proto: tcp
+    answered: any
+    min_flows: 1
+    description: "IRC is an old but still used way for botnets to receive commands. IoT devices have no reason to use it."
+    recommendation: "Block IRC ports at the gateway and investigate the device."
+    attack: [T1071]
+    nist: [DE.CM-01, DE.AE-02, RS.MI-01]
+    iso: ["8.16", "5.25"]
+
+  - id: VR-12
+    title: "Device contacts many different servers on a high port (possible C2 or P2P)"
+    category: Compromise indicator
+    severity: medium
+    direction: out
+    scope: external
+    ports: ["10000-65535"]
+    proto: tcp
+    answered: any
+    min_flows: 50
+    min_peers: 25
+    description: "Spreading connections over many outside hosts on unusual high ports is typical of peer-to-peer botnets and DDoS tooling."
+    recommendation: "Compare with the device's normal behaviour; isolate it if this is new."
+    attack: [T1571, T1498]
+    nist: [DE.CM-01, DE.AE-02]
+    iso: ["8.16", "8.20"]
+
+  - id: VR-13
+    title: "Device sends data in clear text over HTTP to the internet"
+    category: Cleartext protocol
+    severity: low
+    direction: out
+    scope: external
+    ports: [80]
+    proto: tcp
+    answered: true
+    min_flows: 5
+    description: "Data leaves the device unencrypted; anyone on the path can read or change it."
+    recommendation: "Move the device to HTTPS, or update its firmware if it supports it."
+    attack: [T1041]
+    nist: [PR.DS-02]
+    iso: ["8.24"]

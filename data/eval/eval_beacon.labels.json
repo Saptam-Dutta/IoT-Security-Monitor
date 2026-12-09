@@ -1,0 +1,17 @@
+[
+  {
+    "device": "thermostat-07",
+    "attack": "c2_beacon_and_probe",
+    "c2_ip": "203.0.113.50",
+    "c2_port": 4444,
+    "interval_s": 300,
+    "jitter_s": 15,
+    "start": 1791252000.0,
+    "probe_start": 1791253800.0,
+    "peers": [
+      "203.0.113.50",
+      "10.20.0.9",
+      "10.20.0.5"
+    ]
+  }
+]
